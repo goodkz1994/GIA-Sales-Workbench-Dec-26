@@ -226,9 +226,11 @@ staff:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.
 focus:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/>',
 att:'<path d="M9 15l6-6"/><path d="M10 6l1-1a5 5 0 0 1 7 7l-1 1M14 18l-1 1a5 5 0 0 1-7-7l1-1"/>',
 promo:'<path d="M3 11l9-8h8v8l-9 9z"/><circle cx="16" cy="7" r="1.5"/>',
+apa:'<rect x="3" y="10" width="8" height="9" rx="3"/><rect x="13" y="10" width="8" height="9" rx="3"/><path d="M5 10V8a2 2 0 0 1 4 0v2M15 10V8a2 2 0 0 1 4 0v2"/>',
 ap5:'<rect x="6" y="9" width="12" height="11" rx="4"/><path d="M9 9V7a3 3 0 0 1 6 0v2M12 13v2"/>',
 brand:'<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>'};
-const TABS=[['overview','Overview Area'],['cat','Summary By Category'],['brand','By Brand'],['ap5','AirPods 5 (WC)']];
+const TABS=[['overview','Overview Area'],['cat','Summary By Category'],['brand','By Brand'],['ap5','AirPods 5 (WC)'],['apa','AirPods ทุก Model']];
+const AK=()=>S.tab==='apa'?'apa':'ap';
 const GRP={ALL:'ALL GIA',G:'G · GADGET',I:'I · IOT',A:'A · ACCESSORIES'};
 const FOCUS=['G|WEARABLE','G|AIRPODS','G|BUDS','A|FILM','A|POWERBANK','A|CHARGER'];
 const S={apLv:'area',tab:'overview',grp:'ALL',m:'a',view:'area',f:{zone:'',area:'',type:'',shop:'',tier:'',cat:'',brand:'',status:''},sort:{k:'a.act',d:-1},rsort:-1};
@@ -262,6 +264,7 @@ function init(d){
   });
   const dt=new Date(d.asof+'T00:00:00');
   $('#asof').textContent=`อัปเดต ${dt.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})} · Day ${d.day}/${d.days}`;
+  Object.assign(D.ap,{label:'AirPods 5 (WC)',stk:'AP5 WC'});if(D.apa)Object.assign(D.apa,{label:'AirPods ทุก Model',stk:'AirPods',allModels:1,mat:'',desc:''});
   buildChrome();render();
 }
 
@@ -324,9 +327,9 @@ const weekOf=day=>D.weeks.findIndex(([a,b])=>day>=a&&day<=b);
 
 /* ---------- render ---------- */
 function render(){syncChrome();const rs=filtered();const v=$('#view-out');
-  if(!rs.length&&S.tab!=='ap5'){v.innerHTML='<div class="card empty">ไม่มีข้อมูลตามตัวกรองนี้ — ลองกด Clear Filters</div>';return}
+  if(!rs.length&&S.tab!=='ap5'&&S.tab!=='apa'){v.innerHTML='<div class="card empty">ไม่มีข้อมูลตามตัวกรองนี้ — ลองกด Clear Filters</div>';return}
   {const T=group(rs,()=>1)[1];PHNOW=T&&T.ta?T.pa/T.ta:0}
-  const fn={ap5:vAp5,overview:vOverview,cat:vCat,brand:vBrand,rank:vRank,daily:vDaily,staff:vStaff,focus:vFocus,att:vAtt,promo:vPromo}[S.tab];
+  const fn={ap5:vAp5,apa:vAp5,overview:vOverview,cat:vCat,brand:vBrand,rank:vRank,daily:vDaily,staff:vStaff,focus:vFocus,att:vAtt,promo:vPromo}[S.tab];
   v.innerHTML=fn(rs);addShots();bindTable();if(S.tab==='daily')drawTrend(rs);
 }
 function kpis(rs){
@@ -441,17 +444,17 @@ function vDaily(rs){
 }
 function pois(l,...k){const u=rnd(...k);let p=Math.exp(-l),c=p,n=0;while(u>c&&n<60){n++;p*=l/n;c+=p}return n}
 let APM=null;
-function apMock(){if(APM)return APM;APM={};const A=D.ap,F=A.fam,PG1=D.phase.G[0]/8;const tot=[0,0,0,0,0,0];for(const v of Object.values(F))for(let i=0;i<6;i++)tot[i]+=v[i];
+function apMock(){const K=AK();if(APM&&APM.K===K)return APM;APM={K};const A=D[K],F=A.fam,PG1=D.phase.G[0]/8;const tot=[0,0,0,0,0,0];for(const v of Object.values(F))for(let i=0;i<6;i++)tot[i]+=v[i];
   const ratio=tot.map(x=>tot[0]?x/tot[0]:0);
   for(const c of Object.keys(SH)){const v=F[c]||Array(12).fill(0),td=(A.tgt[c]||[0])[0]*PG1;const o={y:[],w:[],n:[]};
     for(let i=0;i<6;i++){const lam=.55*v[i]+.45*td*(i?ratio[i]:1.1);o.y.push(pois(lam*.95,+c,i,31));o.w.push(pois(lam*.9,+c,i,32));o.n.push(pois(lam*.85,+c,i,33))}APM[c]=o}
   return APM}
 function apGrid(L,lv){
-  const A=D.ap,PG1=D.phase.G[0]/8,M=apMock(),pace=Math.min(1,Math.max(0,(+A.lastbill.slice(0,2)+A.lastbill.slice(3)/60-10)/10));
+  const A=D[AK()],PG1=D.phase.G[0]/8,M=apMock(),pace=Math.min(1,Math.max(0,(+A.lastbill.slice(0,2)+A.lastbill.slice(3)/60-10)/10));
   const LV={zone:['Region',x=>x.s.zone],area:['Area',x=>x.s.area],type:['Type Shop',x=>x.s.type],shop:['Shop',x=>x.s.code]};
   const[lvN,kf]=LV[lv];const G={};
   for(const x of L){const k=kf(x);const g=G[k]||(G[k]={k,zone:x.s.zone,n:0,ns:0,t:0,q:0,mq:0,m:Array(6).fill(0),stk:Array(6).fill(0),y:Array(6).fill(0),w:Array(6).fill(0),n23:Array(6).fill(0)});
-    const v=A.fam[x.s.code]||Array(12).fill(0),mk=M[x.s.code];g.n++;g.t+=x.t;g.q+=v[0];g.mq+=(A.mtd?A.mtd[x.s.code]||0:v[0]);if(x.t>0&&v[0]<=0)g.ns++;
+    const v=A.fam[x.s.code]||Array(12).fill(0),mk=M[x.s.code];const q0=A.allModels?v[0]+v[1]+v[2]+v[3]+v[4]+v[5]:v[0];g.n++;g.t+=x.t;g.q+=q0;g.st=(g.st||0)+(A.allModels?v[6]+v[7]+v[8]+v[9]+v[10]+v[11]:v[6]);g.mq+=(A.mtd?A.mtd[x.s.code]||0:q0);if(x.t>0&&q0<=0)g.ns++;
     for(let i=0;i<6;i++){g.m[i]+=v[i];g.stk[i]+=v[6+i];g.y[i]+=mk.y[i];g.w[i]+=mk.w[i];g.n23[i]+=mk.n[i]}}
   const rows=Object.values(G).map(g=>{g.td=g.t*PG1;g.achD=g.td?g.q/g.td:NaN;g.achP=g.td&&pace?g.q/(g.td*pace):NaN;g.gap=g.q-g.td;g.wow=g.n23[0]?g.q/g.n23[0]-1:NaN;g.fam=g.m.reduce((a,b)=>a+b,0);g.zones=new Set();return g});
   if(lv!=='zone'){rows.filter(g=>g.t>0).sort((a,b)=>(b.achD||0)-(a.achD||0)||b.q-a.q).forEach((g,i)=>g.rk=i+1)}
@@ -459,13 +462,14 @@ function apGrid(L,lv){
   const areas={};for(const x of L)(areas[x.s.zone]=areas[x.s.zone]||new Set()).add(x.s.area);
   const T={mq:0,n:0,ns:0,t:0,q:0,m:Array(6).fill(0),stk:Array(6).fill(0),y:Array(6).fill(0),w:Array(6).fill(0),n23:Array(6).fill(0)};
   for(const g of rows){for(const f of['n','ns','t','q','mq'])T[f]+=g[f];for(const f of['m','stk','y','w','n23'])for(let i=0;i<6;i++)T[f][i]+=g[f][i]}
-  const realY=!!A.ytd;if(realY){T.y=[...T.y];T.y[0]=L.reduce((t,x)=>t+(A.ytd[x.s.code]||0),0)}
+  T.st=rows.reduce((a,g)=>a+g.st,0);const sumA=a=>A.allModels?a.reduce((x,y)=>x+y,0):a[0];
+  const realY=!!A.ytd;T.yt=realY?L.reduce((t,x)=>t+(A.ytd[x.s.code]||0),0):sumA(T.y);T.wt=sumA(T.w);
   T.td=T.t*PG1;T.achD=T.td?T.q/T.td:NaN;T.achP=T.td&&pace?T.q/(T.td*pace):NaN;T.gap=T.q-T.td;T.wow=T.n23[0]?T.q/T.n23[0]-1:NaN;T.fam=T.m.reduce((a,b)=>a+b,0);
   const chip=v=>isFinite(v)?`<span class="chip ${v>=1?'g':v>=.8?'y':'r'}">${pct(v)}</span>`:'–';
   const ch=v=>isFinite(v)?`<span class="${v>=0?'g':'r'}" style="font-weight:700"><span class="arr">${v>=0?'▲':'▼'}</span>${pct(Math.abs(v),0)}</span>`:'–';
   const wchip=v=>isFinite(v)?`<span class="chip ${v>=0?'g':'r'}"><span class="arr">${v>=0?'▲':'▼'}</span> ${pct(Math.abs(v),0)}</span>`:'–';
   const rkC=r=>{const n=rows.filter(g=>g.rk).length,f=(r-1)/Math.max(1,n-1);const c=f<.34?['#D1FAE5','#10B981','#047857']:f<.67?['#FEF3C7','#F59E0B','#B45309']:['#FEE2E2','#F87171','#B91C1C'];return `<span class="rkc" style="background:${c[0]};border-color:${c[1]};color:${c[2]}">${r}</span>`};
-  const MI=[];const mn=A.models;
+  const MI=A.allModels?[0,1,2,3,4,5]:[];const mn=A.models;
   const first=lv==='zone'?`<th rowspan="2" class="stk gS" style="text-align:left">Region</th>`:`<th rowspan="2" class="stk gS">Rank</th><th rowspan="2" class="gS" style="text-align:left">${lv==='shop'?'Area':'Region'}</th><th rowspan="2" class="gS" style="text-align:left">${lvN}</th>`;
   const nFirst=lv==='zone'?1:3;
   const name=g=>lv==='shop'?SH[g.k].name:g.k;
@@ -473,18 +477,18 @@ function apGrid(L,lv){
    <td class="num">${g.n}</td><td class="num">${g.ns?`<span class="ns">${g.ns}</span>`:0} <small class="note">(${pct(g.ns/g.n,0)})</small></td>
    <td class="num cT"><b>${fmt(g.t)}</b></td><td class="num cT">${(g.t*D.phase.G[0]).toFixed(1)}</td><td class="num cT">${g.t?pct(g.mq/g.t):'–'}</td><td class="num cT">${g.td.toFixed(1)}</td><td class="num cT"><b>${fmt(g.q)}</b></td><td class="num cT">${chip(g.achD)}</td><td class="num cT ${g.gap>=0?'g':'r'}">${g.gap>=0?'+':''}${g.gap.toFixed(1)}</td>
    ${MI.map((i,j)=>`<td class="num ${j%2?'':'cM'}">${g.m[i]?`<b>${g.m[i]}</b>`:'<span class="note">0</span>'}</td><td class="num ${j%2?'':'cM'}">${g.fam?pct(g.m[i]/g.fam,0):'–'}</td>`).join('')}
-   <td class="num">${fmt(g.stk[0])}</td></tr>`).join('');
-  const cmp=(lab,arr)=>{const tq=arr[0],tf=arr.reduce((a,b)=>a+b,0);return `<tr class="cmp"><td class="stk" colspan="${nFirst}" style="text-align:right">${lab}</td><td></td><td></td><td></td><td></td><td></td><td class="num"></td><td class="num">${fmt(tq)}</td><td class="num">${ch(tq?T.q/tq-1:NaN)}</td><td></td>${MI.map(i=>`<td class="num">${arr[i]}</td><td class="num">${ch(arr[i]?T.m[i]/arr[i]-1:NaN)}</td>`).join('')}<td></td></tr>`};
+   <td class="num">${fmt(g.st)}</td></tr>`).join('');
+  const cmp=(lab,arr,tq)=>{return `<tr class="cmp"><td class="stk" colspan="${nFirst}" style="text-align:right">${lab}</td><td></td><td></td><td></td><td></td><td></td><td class="num"></td><td class="num">${fmt(tq)}</td><td class="num">${ch(tq?T.q/tq-1:NaN)}</td><td></td>${MI.map(i=>`<td class="num">${arr[i]}</td><td class="num">${ch(arr[i]?T.m[i]/arr[i]-1:NaN)}</td>`).join('')}<td></td></tr>`};
   const title=lv==='zone'?'':`<div class="th" style="margin-top:4px"><div><h2 style="display:inline">By ${lvN}</h2> <span class="note">${rows.length} ${lvN} · Rank by %ACH Day</span></div><div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg" id="aplv">${[['area','Area'],['type','Type Shop'],['shop','Shop']].map(([k,v])=>`<button data-l="${k}" class="${lv===k?'on':''}">${v}</button>`).join('')}</div><button class="btn blue" id="apx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Export</button></div></div>`;
   if(lv!=='zone')AP5T={lvName:lvN,rows,T,lv,mn,name};
-  return `<section class="card">${title}<div class="tw"${lv==='zone'?'':' style="max-height:720px"'}><table class="apg"><thead><tr>${first}<th colspan="2" class="gS">Shop</th><th colspan="7" class="gT">Total AirPods 5 (WC) · Tue 1 Dec</th>${MI.map((i,j)=>`<th colspan="2" class="${j%2?'gM0':'gM1'}">${mn[i]}</th>`).join('')}<th colspan="1" class="gK">Stock</th></tr>
-  <tr><th class="gS">Shops</th><th class="gS">No Sale<br>1 Dec</th><th class="gT">Target<br>เดือน</th><th class="gT">Target<br>W1</th><th class="gT">%ACH<br>เดือน</th><th class="gT">Target<br>Day</th><th class="gT">Actual</th><th class="gT">%ACH<br>Day${lv==='zone'?'':' ▼'}</th><th class="gT">GAP</th>${MI.map((i,j)=>`<th class="${j%2?'gM0':'gM1'}">Actual</th><th class="${j%2?'gM0':'gM1'}">Mix%</th>`).join('')}<th class="gK">AP5 WC</th></tr></thead>
-  <tbody>${body}</tbody><tfoot><tr><td class="stk" colspan="${nFirst}">TOTAL${lv==='zone'?'':` (${rows.length} ${lvN})`}</td><td class="num">${T.n}</td><td class="num"><span class="ns">${T.ns}</span> <small>(${pct(T.ns/T.n,0)})</small></td><td class="num">${fmt(T.t)}</td><td class="num">${(T.t*D.phase.G[0]).toFixed(1)}</td><td class="num">${T.t?pct(T.mq/T.t):'–'}</td><td class="num">${T.td.toFixed(1)}</td><td class="num">${fmt(T.q)}</td><td class="num">${chip(T.achD)}</td><td class="num">${(T.gap>=0?'+':'')+T.gap.toFixed(1)}</td>${MI.map(i=>`<td class="num">${T.m[i]}</td><td class="num">${T.fam?pct(T.m[i]/T.fam,0):'–'}</td>`).join('')}<td class="num">${fmt(T.stk[0])}</td></tr>
-  ${lv==='zone'?'':cmp(`vs Yesterday <small class="note">(${new Date(new Date(D.asof+'T00:00:00')-864e5).toLocaleDateString('en-GB',{weekday:'short',day:'numeric'})} · same time)${realY?'':' จำลอง'}</small>`,T.y)+cmp('vs Last Week <small class="note">(Tue 24 · same time) จำลอง</small>',T.w)}</tfoot></table></div>
-  ${lv==='zone'?'':`<p class="note">Target เดือน = 600 Unit กระจายราย Shop · Target W1 = Target เดือน × ${pct(D.phase.G[0],0)} · %ACH เดือน = Actual MTD ÷ Target เดือน · Target/Day = Target 600 (กระจายราย Shop ตาม Portion% Target Bottom Up) × WK1 Gadget ${pct(D.phase.G[0],0)} ÷ 8 วัน (1–8 ธ.ค.) · สี %ACH: เขียว ≥100% · เหลือง 80–99% · แดง &lt;80% · No Sale = สาขาที่มีเป้าแต่ยังไม่มียอด · แถว vs Yesterday / vs Last Week = ยอดวันนั้นถึงเวลาเดียวกัน ▲▼ = วันนี้เทียบวันนั้น · ค่าที่ติดป้าย "จำลอง" รอไฟล์ Daily Sale ย้อนหลัง</p>`}</section>`;
+  return `<section class="card">${title}<div class="tw"${lv==='zone'?'':' style="max-height:720px"'}><table class="apg"><thead><tr>${first}<th colspan="2" class="gS">Shop</th><th colspan="7" class="gT">Total ${esc(A.label)} · ${new Date(D.asof+'T00:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(',','')}</th>${MI.map((i,j)=>`<th colspan="2" class="${j%2?'gM0':'gM1'}">${mn[i]}</th>`).join('')}<th colspan="1" class="gK">Stock</th></tr>
+  <tr><th class="gS">Shops</th><th class="gS">No Sale<br>1 Dec</th><th class="gT">Target<br>เดือน</th><th class="gT">Target<br>W1</th><th class="gT">%ACH<br>เดือน</th><th class="gT">Target<br>Day</th><th class="gT">Actual</th><th class="gT">%ACH<br>Day${lv==='zone'?'':' ▼'}</th><th class="gT">GAP</th>${MI.map((i,j)=>`<th class="${j%2?'gM0':'gM1'}">Actual</th><th class="${j%2?'gM0':'gM1'}">Mix%</th>`).join('')}<th class="gK">${esc(A.stk)}</th></tr></thead>
+  <tbody>${body}</tbody><tfoot><tr><td class="stk" colspan="${nFirst}">TOTAL${lv==='zone'?'':` (${rows.length} ${lvN})`}</td><td class="num">${T.n}</td><td class="num"><span class="ns">${T.ns}</span> <small>(${pct(T.ns/T.n,0)})</small></td><td class="num">${fmt(T.t)}</td><td class="num">${(T.t*D.phase.G[0]).toFixed(1)}</td><td class="num">${T.t?pct(T.mq/T.t):'–'}</td><td class="num">${T.td.toFixed(1)}</td><td class="num">${fmt(T.q)}</td><td class="num">${chip(T.achD)}</td><td class="num">${(T.gap>=0?'+':'')+T.gap.toFixed(1)}</td>${MI.map(i=>`<td class="num">${T.m[i]}</td><td class="num">${T.fam?pct(T.m[i]/T.fam,0):'–'}</td>`).join('')}<td class="num">${fmt(T.st)}</td></tr>
+  ${lv==='zone'?'':cmp(`vs Yesterday <small class="note">(${new Date(new Date(D.asof+'T00:00:00')-864e5).toLocaleDateString('en-GB',{weekday:'short',day:'numeric'})} · same time)${realY?'':' จำลอง'}</small>`,T.y,T.yt)+cmp('vs Last Week <small class="note">(Tue 24 · same time) จำลอง</small>',T.w,T.wt)}</tfoot></table></div>
+  ${lv==='zone'?'':`<p class="note">Target เดือน = ${A.allModels?'Target Top Down GIA หมวด AIRPODS ราย Shop':'600 Unit กระจายราย Shop'} · Target W1 = Target เดือน × ${pct(D.phase.G[0],0)} · %ACH เดือน = Actual MTD ÷ Target เดือน · Target/Day = Target เดือน × WK1 Gadget ${pct(D.phase.G[0],0)} ÷ 8 วัน (1–8 ธ.ค.) · สี %ACH: เขียว ≥100% · เหลือง 80–99% · แดง &lt;80% · No Sale = สาขาที่มีเป้าแต่ยังไม่มียอด · แถว vs Yesterday / vs Last Week = ยอดวันนั้นถึงเวลาเดียวกัน ▲▼ = วันนี้เทียบวันนั้น · ค่าที่ติดป้าย "จำลอง" รอไฟล์ Daily Sale ย้อนหลัง</p>`}</section>`;
 }
 function vAp5(){
-  const A=D.ap,F=S.f;
+  const A=D[AK()],F=S.f;
   const ok=s=>(!F.zone||s.zone===F.zone)&&(!F.area||s.area===F.area)&&(!F.type||s.type===F.type)&&(!F.tier||s.tier===F.tier)&&(!F.shop||String(s.code)===F.shop);
   const shops=Object.values(SH).filter(ok);const set=new Set(shops.map(s=>s.code));
   const APc=group(ROWS.filter(r=>r.k==='G|AIRPODS'&&set.has(r.shop)),r=>r.shop);
@@ -509,13 +513,21 @@ function vAp5(){
   const PL=Object.values(pr).sort((x,y)=>y.q-x.q);
   const sn=n=>n.replace(/^True Shop /i,'');const tbl=(rows,cols)=>`<div class="tw" style="max-height:380px"><table><thead><tr>${cols.map((c,i)=>`<th${i?'':' class="stk"'} style="${i?'':'text-align:left'}">${c[0]}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(r=>`<tr>${cols.map((c,i)=>`<td${i?' class="num"':' class="stk"'}>${c[1](r)}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${cols.length}" class="empty">ไม่มีรายการ</td></tr>`}</tbody></table></div>`;
   const pd=D.day,pl=Math.max(0,7-pd+1);
-  return `<section class="card aphero"><div class="hl">
+  const tm=A.models.map((m,i)=>[m,L.reduce((t,x)=>t+((A.fam[x.s.code]||[])[i]||0),0)]);
+  const heroA=`<section class="card aphero"><div class="hl"><div class="hk"><span>GADGET</span><span>APPLE</span><span>ALL MODEL</span></div>
+  <h2>Gadget Apple : <b>AirPods ทุก Model</b></h2>
+  <div class="hm">หมวด AIRPODS ทั้งหมด · Target เดือน = Target Top Down GIA ของหมวด AIRPODS (${fmt(A.target||0)} ชิ้น · ฿${fmt(Object.values(A.tgtnet||{}).reduce((a,b)=>a+b,0))})</div>
+  <div class="hp">${tm.map(([m,v])=>`<div class="hp2"><small>${esc(m)}</small><b class="num">${fmt(v)} ชิ้น</b><span>วันนี้</span></div>`).join('')}</div>
+  <div class="hm" style="margin-top:10px">ตัวกรอง Zone / AREA / Type Shop / Shop / Tier ใช้กับหน้านี้ · โปร AirPods 5 ฿4,990 (ปกติ ฿5,490) 1–7 ธ.ค. 2026</div>
+  </div><div class="hr"><div class="glow"></div><img src="airpods5.png" alt="AirPods" width="360" height="346"><div class="tag"><small>วันนี้รวม</small>${fmt(tm.reduce((a,b)=>a+b[1],0))} ชิ้น</div></div></section>`;
+  const heroB=`<section class="card aphero"><div class="hl">
   <div class="hk"><span>GADGET</span><span>APPLE</span><span>NPI</span></div>
   <h2>Gadget Apple : <b>AirPods 5 (WC)</b></h2>
   <div class="hm">MAT ${A.mat} · ${esc(A.desc)} · First lot ${A.firstlot} · Rank ${A.rank}</div>
   <div class="hp"><div class="hp1"><small>โปรโมชันพิเศษ · สุขสันต์วันพ่อ</small><div><b class="num">฿4,990</b><s class="num">฿5,490</s><em>ลด ฿500</em></div></div><div class="hp2"><small>ระยะเวลาโปร</small><b>1–7 ธ.ค. 2026</b><span>${pd<=7?`เหลืออีก ${pl} วัน`:'จบโปรแล้ว'}</span></div></div>
   <div class="hm" style="margin-top:10px">Target 600 Unit กระจายตาม Portion% ของ Target Bottom Up · ตัวกรอง Zone / AREA / Type Shop / Shop / Tier ใช้กับหน้านี้</div>
-  </div><div class="hr"><div class="glow"></div><img src="airpods5.png" alt="AirPods 5 พร้อมเคสชาร์จไร้สาย" width="360" height="346"><div class="tag"><small>ราคาพิเศษ</small>4,990.-</div></div></section>
+  </div><div class="hr"><div class="glow"></div><img src="airpods5.png" alt="AirPods 5 พร้อมเคสชาร์จไร้สาย" width="360" height="346"><div class="tag"><small>ราคาพิเศษ</small>4,990.-</div></div></section>`;
+  return (AK()==='apa'?heroA:heroB)+`
   <section class="kpis k5">
   <div class="card kpi" style="--c:#F97316"><div class="kl">ACTUAL / TARGET</div><div class="kv num">${fmt(q)} <span style="font-size:.55em;color:var(--mut)">/ ${fmt(tt)} ชิ้น</span></div><div class="ks num">฿${fmt(a)} · MTD ${fmt(A.mtd?Object.entries(A.mtd).filter(([c])=>set.has(+c)).reduce((t,[,v])=>t+v,0):q)} · %ACH เดือน ${pct((A.mtd?Object.entries(A.mtd).filter(([c])=>set.has(+c)).reduce((t,[,v])=>t+v,0):q)/tt)}</div></div>
   <div class="card kpi" style="--c:#EF4444"><div class="kl">%RUNRATE</div><div class="kv num ${isFinite(rrT)?st(rrT):''}">${pct(rrT)}</div><div class="ks">เป้าสะสม ${ttd.toFixed(1)} ชิ้น (W1 · Phasing Gadget ${pct(PG)})</div></div>
@@ -535,10 +547,10 @@ function vAp5(){
   <section class="charts">
   <div class="card"><p class="ct">สาขาที่ขายได้</p><p class="cs">${top.length} สาขา · เรียงตามจำนวนชิ้น</p>${tbl(top,[['SHOP',x=>esc(sn(x.s.name))],['ชิ้น',x=>fmt(x.q)],['เป้า',x=>fmt(x.t)],['STOCK',x=>fmt(x.sq)]])}</div>
   <div class="card"><p class="ct">มีของแต่ยังไม่ขาย</p><p class="cs">${idle.length} สาขา · เรียงตาม Stock มากสุด — ควรผลักดันการขาย</p>${tbl(idle,[['SHOP',x=>esc(sn(x.s.name))],['STOCK',x=>fmt(x.sq)],['เป้า',x=>fmt(x.t)]])}</div>
-  <div class="card"><p class="ct">ไม่มีของ (OOS) ที่ควรเติม</p><p class="cs">${need.length} สาขา · เรียงตามเป้า AirPods 5</p>${tbl(need,[['SHOP',x=>esc(sn(x.s.name))],['เป้า',x=>fmt(x.t)],['AREA',x=>esc(x.s.area.replace(/^UPC - /,''))]])}</div>
+  <div class="card"><p class="ct">ไม่มีของ (OOS) ที่ควรเติม</p><p class="cs">${need.length} สาขา · เรียงตามเป้า ${esc(A.label)}</p>${tbl(need,[['SHOP',x=>esc(sn(x.s.name))],['เป้า',x=>fmt(x.t)],['AREA',x=>esc(x.s.area.replace(/^UPC - /,''))]])}</div>
   </section>
   <section class="grid2">
-  <div class="card"><p class="ct">พนักงานที่ขาย AirPods 5</p>${tbl(SL,[['พนักงาน',x=>esc(D.names[x.c]||x.c)],['SHOP',x=>esc(sn(SH[x.sh].name))],['ชิ้น',x=>fmt(x.q)],['NET',x=>fmt(x.a)]])}</div>
+  <div class="card"><p class="ct">พนักงานที่ขาย ${esc(A.label)}</p>${tbl(SL,[['พนักงาน',x=>esc(D.names[x.c]||x.c)],['SHOP',x=>esc(sn(SH[x.sh].name))],['ชิ้น',x=>fmt(x.q)],['NET',x=>fmt(x.a)]])}</div>
   <div class="card"><p class="ct">โปรโมชันที่ใช้</p>${tbl(PL,[['PROMOTION',x=>'<b>'+esc(x.p)+'</b>'],['ชิ้น',x=>fmt(x.q)],['NET',x=>fmt(x.a)],['ส่วนลด',x=>fmt(x.d)],['฿/ชิ้น',x=>x.q?fmt(x.a/x.q):'–']])}</div>
   </section>`;
 }
@@ -654,10 +666,10 @@ async function exportXls(){
   catch(e){await save(fn+'.csv','﻿'+rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n'))}
 }
 async function exportAp5(){
-  const R=AP5T,mn=R.mn;const head=['Rank',R.lvName,...(R.lv==='shop'?['Area']:[]),'Shops','No Sale','Target Month','Target W1','%ACH Month','Target Day','Actual','%ACH Day','GAP','Stock AP5 WC'];
+  const R=AP5T,mn=R.mn;const head=['Rank',R.lvName,...(R.lv==='shop'?['Area']:[]),'Shops','No Sale','Target Month','Target W1','%ACH Month','Target Day','Actual','%ACH Day','GAP','Stock '+D[AK()].stk];
   const p1=v=>isFinite(v)?+(v*100).toFixed(1):'';
-  const rows=[head,...R.rows.map(g=>[g.rk||'',R.name(g),...(R.lv==='shop'?[SH[g.k].area]:[]),g.n,g.ns,g.t,+(g.t*D.phase.G[0]).toFixed(2),g.t?p1(g.q/g.t):'',+g.td.toFixed(2),g.q,p1(g.achD),+g.gap.toFixed(2),g.stk[0]])];
-  const fn=`AirPods5_WC_by_${R.lv}_${D.asof}`;
+  const rows=[head,...R.rows.map(g=>[g.rk||'',R.name(g),...(R.lv==='shop'?[SH[g.k].area]:[]),g.n,g.ns,g.t,+(g.t*D.phase.G[0]).toFixed(2),g.t?p1(g.q/g.t):'',+g.td.toFixed(2),g.q,p1(g.achD),+g.gap.toFixed(2),g.st])];
+  const fn=`${AK()==='apa'?'AirPods_All':'AirPods5_WC'}_by_${R.lv}_${D.asof}`;
   try{await loadLib('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),R.lvName.slice(0,30));await save(fn+'.xlsx',new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})]))}
   catch(e){await save(fn+'.csv','﻿'+rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n'))}
 }
@@ -697,7 +709,7 @@ ${A.slice(-3).reverse().map((x,i)=>`${i+1}. ${x[0]} ${pct(x[1])}`).join('\n')}
 🔴 ต้องเร่ง: ${cb.slice(-3).reverse().map(x=>`${x[0]} ${pct(x[1].rr,0)}`).join(', ')}`;
 }
 function ap5Line(){
-  const A=D.ap,F=S.f,PG1=D.phase.G[0]/8;
+  const A=D[AK()],F=S.f,PG1=D.phase.G[0]/8;
   const ok=s=>(!F.zone||s.zone===F.zone)&&(!F.area||s.area===F.area)&&(!F.type||s.type===F.type)&&(!F.tier||s.tier===F.tier)&&(!F.shop||String(s.code)===F.shop);
   const L=Object.values(SH).filter(ok).map(s=>{const v=A.shops[s.code]||[0,0,0,0,0],t=(A.tgt[s.code]||[0])[0];return{s,q:v[0],a:v[1],sq:v[3],t}});
   const agg=kf=>{const G={};for(const x of L){const k=kf(x);const g=G[k]||(G[k]={k,q:0,t:0,n:0,ns:0});g.q+=x.q;g.t+=x.t;g.n++;if(x.t>0&&x.q<=0)g.ns++}return Object.values(G).map(g=>({...g,td:g.t*PG1,a:g.t?g.q/(g.t*PG1):NaN}))};
@@ -709,7 +721,7 @@ function ap5Line(){
   const dt=new Date(D.asof+'T00:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(',','');
   const scope=[F.zone,F.area,F.type,F.tier&&'Tier '+F.tier,F.shop&&SH[F.shop].name].filter(Boolean).join(' · ');
   const line=g=>`${g.k}: ${fmt(g.q)} / ${f1(g.td)} = ${pct(g.a)}`;
-  return `🎧 AirPods 5 (WC) Sale Challenge — ${dt}
+  return `🎧 ${A.label} Sale Challenge — ${dt}
 Data as of ${A.lastbill}${scope?`\nขอบเขต: ${scope}`:''}
 
 🎯 Target Day ${f1(T.td)} · Actual ${fmt(T.q)} (฿${fmt(net)})
@@ -728,11 +740,11 @@ ${Ar.slice(-3).reverse().map(g=>`${g.rk}. ${g.k} ${fmt(g.q)}/${f1(g.td)} = ${pct
 
 🏪 Shop
 No Sale: ${T.ns} / ${T.n} สาขา (${pct(T.ns/T.n,0)})
-Stock AP5 WC: ${fmt(sq)} ชิ้น`;
+Stock ${A.stk}: ${fmt(sq)} ชิ้น${A.allModels?`\n\n📦 By Model (วันนี้)\n${A.models.map((m,i)=>`${m}: ${L.reduce((t,x)=>t+((A.fam[x.s.code]||[])[i]||0),0)}`).join('\n')}`:''}`;
 }
 function showLine(){
-  $('#mbox').innerHTML=`<div class="th"><h3>สรุปสำหรับ LINE${S.tab==='ap5'?' · AirPods 5 (WC)':''}</h3><div style="display:flex;gap:8px"><button class="btn blue" id="cpy">คัดลอก</button><button class="btn" data-close>ปิด</button></div></div><textarea id="ltxt"></textarea><p class="note">ข้อความอัปเดตตามตัวกรองที่เลือกอยู่ · แก้ไขก่อนคัดลอกได้</p>`;
-  $('#ltxt').value=S.tab==='ap5'?ap5Line():lineText();$('#modal').classList.add('on');
+  $('#mbox').innerHTML=`<div class="th"><h3>สรุปสำหรับ LINE${S.tab==='ap5'||S.tab==='apa'?' · '+D[AK()].label:''}</h3><div style="display:flex;gap:8px"><button class="btn blue" id="cpy">คัดลอก</button><button class="btn" data-close>ปิด</button></div></div><textarea id="ltxt"></textarea><p class="note">ข้อความอัปเดตตามตัวกรองที่เลือกอยู่ · แก้ไขก่อนคัดลอกได้</p>`;
+  $('#ltxt').value=S.tab==='ap5'||S.tab==='apa'?ap5Line():lineText();$('#modal').classList.add('on');
   $('#cpy').onclick=async()=>{try{await navigator.clipboard.writeText($('#ltxt').value);toast('คัดลอกแล้ว — วางใน LINE ได้เลย')}catch(e){$('#ltxt').select();toast('กด Ctrl+C เพื่อคัดลอก')}};
 }
 }
