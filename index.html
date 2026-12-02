@@ -441,7 +441,7 @@ function addShots(){
 }
 function bindTable(){
   const t=$('#ctab');if(t){t.querySelector('thead').onclick=e=>{const h=e.target.closest('[data-s]');if(!h)return;const k=h.dataset.s;S.sort.d=S.sort.k===k?-S.sort.d:-1;S.sort.k=k;render()};
-    t.querySelector('tbody').onclick=e=>{const b=e.target.closest('[data-cat]');if(b)drill(b.dataset.cat);const c=e.target.closest('[data-brand]');if(c){S.f.brand=c.dataset.brand;render()}}}
+    t.querySelector('tbody').onclick=e=>{const b=e.target.closest('[data-cat]');if(b)drill(b.dataset.cat);const c=e.target.closest('[data-brand]');if(c){S.f.brand=c.dataset.brand;render()}const d=e.target.closest('[data-shop]');if(d){S.f.shop=d.dataset.shop;S.sort={k:'a.act',d:-1};document.querySelector('.tab[data-t="cat"]').click();scrollTo({top:0,behavior:'smooth'})}}}
   const x=$('#xls');if(x)x.onclick=exportXls;
   const al=$('#aplv');if(al)al.onclick=e=>{const b=e.target.closest('button');if(b){S.apLv=b.dataset.l;render()}};
   const at=$('#aptab');if(at)at.querySelector('thead').onclick=e=>{const h=e.target.closest('[data-k]');if(!h)return;const k=h.dataset.k;S.apDir=(S.apSort||'t')===k?-(S.apDir||-1):(k==='nm'?1:-1);S.apSort=k;render()};
@@ -449,7 +449,7 @@ function bindTable(){
   document.querySelectorAll('[data-shot]').forEach(bt=>bt.onclick=()=>shot(document.getElementById(bt.dataset.shot)));
   const rb=$('#rsort');if(rb)rb.onclick=()=>{S.rsort=-S.rsort;render()};
 }
-function vOverview(rs){return kpis(rs)+trendCard('ov',null,rs)+areaCharts(rs)+catTable(rs)}
+function vOverview(rs){return kpis(rs)+trendCard('ov',null,rs)+areaCharts(rs)+catTable(rs,r=>r.shop,c=>SH[c]?SH[c].name.replace(/^True Shop /i,''):c,'Shop Performance','SHOP','shop')}
 function vCat(rs){
   const G=Object.entries(group(rs,r=>r.k)).map(([k,o])=>[cname(k),met(o)]);
   const tot=G.reduce((s,x)=>s+x[1].act,0);
