@@ -201,7 +201,7 @@ textarea{width:100%;min-height:300px;border:1px solid var(--line);border-radius:
 .hbg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}@media(max-width:900px){.hbg{grid-template-columns:1fr}}
 .hbc{box-shadow:none;border:1px solid var(--line)}.hbl{display:grid;gap:5px;margin-top:8px}.hbr{display:grid;grid-template-columns:minmax(0,12.5em) minmax(0,1fr);gap:8px;align-items:center;font-size:12.5px}
 .hbk{text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}.hbt{display:flex;align-items:center;gap:6px;min-width:0}.hbb{height:18px;background:#5F93B4;border-radius:2px;min-width:1px;flex:0 0 auto;max-width:calc(100% - 52px)}
-.hbv{font-size:12px;font-weight:600;background:#EEF2F6;border-radius:4px;padding:1px 6px}.hbx{text-align:center;font-size:12px;font-weight:700;margin:8px 0 0}[data-theme=dark] .hbv{background:#334155}
+.hbv{font-size:12px;font-weight:600;background:#EEF2F6;border-radius:4px;padding:1px 6px}.hlg{font-weight:500;color:var(--mut);margin-left:10px}.hlg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin:0 4px 0 8px}.hbx{text-align:center;font-size:12px;font-weight:700;margin:8px 0 0}[data-theme=dark] .hbv{background:#334155}
 </style>
 </head>
 <body>
@@ -662,7 +662,7 @@ function vStock(rs){
     const agg=kf=>{const o={};if(mF){if(!SKUSHOP)return null;for(const x of K0)for(const[c,s1,,,l1]of(SKUSHOP[x.mat]||[])){if(!okS2(c))continue;const k=kf(SH[c]);const g=o[k]||(o[k]={sq:0,l4:0});g.sq+=s1;g.l4+=l1||0}}
       else for(const r of rs){const k=kf(r.s);const g=o[k]||(o[k]={sq:0,l4:0});g.sq+=r.sq;g.l4+=r.l4q||0}return o};
     const hb=(title,ax,o,f,sortv)=>{if(!o)return `<div class="card"><p class="ct">${title}</p><p class="cs">กำลังโหลด…</p></div>`;let L=Object.entries(o).map(([k,g])=>[k,f(g)]).filter(x=>isFinite(x[1]));L=sortv?L.sort((a,b)=>b[1]-a[1]):L.sort((a,b)=>a[0].localeCompare(b[0]));const mx=Math.max(1e-9,...L.map(x=>x[1]));
-      return `<div class="card hbc"><p class="ct">${title}</p><div class="hbl">${L.map(([k,v])=>`<div class="hbr"><span class="hbk" title="${esc(k)}">${esc(k)}</span><div class="hbt"><div class="hbb" style="width:${Math.max(0,v/mx*100)}%"></div><span class="hbv num">${ax==='w'?v.toFixed(1):fmt(v)}</span></div></div>`).join('')}</div><p class="hbx">${ax==='w'?'Stock Cover Weeks':'Stock Qty'}</p></div>`};
+      return `<div class="card hbc"><p class="ct">${title}</p><div class="hbl">${L.map(([k,v])=>`<div class="hbr"><span class="hbk" title="${esc(k)}">${esc(k)}</span><div class="hbt"><div class="hbb" style="width:${Math.max(0,v/mx*100)}%;background:${ax==='w'?(v<2?'#EF4444':v>13?'#F59E0B':'#10B981'):'#2563EB'}"></div><span class="hbv num">${ax==='w'?v.toFixed(1):fmt(v)}</span></div></div>`).join('')}</div><p class="hbx">${ax==='w'?'Stock Cover Weeks <span class="hlg"><i style="background:#EF4444"></i>&lt;2 สัปดาห์ เสี่ยงขาด <i style="background:#10B981"></i>2–13 ปกติ <i style="background:#F59E0B"></i>&gt;13 ของเยอะ</span>':'Stock Qty'}</p></div>`};
     const cw=g=>g.l4>0?g.sq/(g.l4/4):(g.sq>0?Infinity:0);
     const T1=agg(s=>s.type),A1=agg(s=>s.area);
     const cwF=o=>o&&Object.fromEntries(Object.entries(o).filter(([,g])=>g.l4>0||g.sq>0));
