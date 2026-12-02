@@ -136,7 +136,7 @@ textarea{width:100%;min-height:300px;border:1px solid var(--line);border-radius:
 .ns{color:var(--r);text-decoration:underline;font-weight:600}
 .apg tfoot tr.cmp td{background:var(--soft);font-weight:600;font-size:12px;position:static}
 .apg tfoot tr:first-child td{bottom:auto}
-.kpis.k5{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:1200px){.kpis.k5{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:700px){.kpis.k5{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.kpis.k5{grid-template-columns:repeat(4,minmax(0,1fr))}@media(max-width:1200px){.kpis.k5{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:700px){.kpis.k5{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .tb{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
 .tbh{font-weight:700;font-size:13px;padding:6px 10px;border-radius:6px 6px 0 0}
 .tbh.g{background:#DCFCE7;color:#047857}.tbh.r{background:#FEE2E2;color:#B91C1C}
@@ -184,6 +184,9 @@ textarea{width:100%;min-height:300px;border:1px solid var(--line);border-radius:
 :root[data-theme=dark] .awhero .hm{color:#C7D2FE}:root[data-theme=dark] .awhero .hp small{color:#A5B4FC}:root[data-theme=dark] .awhero .hp1,:root[data-theme=dark] .awhero .hp2{border-color:#4338CA}
 @media(max-width:760px){.wsvg{height:160px}}
 .badge.upd{background:#DCFCE7;color:#047857;border-color:#A7F3D0}:root[data-theme=dark] .badge.upd{background:#0F2B22;color:#6EE7B7;border-color:#065F46}
+.tri{width:44px;height:44px;border-radius:12px;background:#EEF2FF;color:#4F46E5;display:grid;place-items:center}.tri svg{width:20px;height:20px}
+:root[data-theme=dark] .tri{background:#1E2547;color:#A5B4FC}
+.trleg{display:flex;gap:18px;font-size:12.5px;color:var(--mut);margin:2px 0 4px}.trleg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 .load{padding:60px;text-align:center;color:var(--mut)}
 @media(max-width:1200px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.charts{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:minmax(0,1fr)}.tabs{order:3;flex-basis:100%;justify-content:flex-start}.fbar select{max-width:150px}}
@@ -272,7 +275,7 @@ function init(d){
     const w=new Float32Array(30);let sum=0;
     for(let i=0;i<30;i++){w[i]=DAYW[i]*(.7+.6*rnd(shop,ci,bi,i+11));sum+=w[i]}
     for(let i=0;i<30;i++)w[i]/=sum;
-    const pp=PH[d.cats[ci][0]];return{pq:tq*pp,pa:ta*pp,shop,ci,bi,br:d.brands[bi],gb:d.gbs[gi],s:SH[shop],k:d.cats[ci],g:d.cats[ci][0],tq,ta,aq,aa,sq,sa,nq,na,w,lq:nq*w[23],la:na*w[23]};
+    const pp=PH[d.cats[ci][0]];const real=r.length>=14;if(real){D.realHist=true}return{pq:tq*pp,pa:ta*pp,shop,ci,bi,br:d.brands[bi],gb:d.gbs[gi],s:SH[shop],k:d.cats[ci],g:d.cats[ci][0],tq,ta,aq,aa,sq,sa,nq,na,w,lq:nq*w[23],la:na*w[23],...(real?{nq:r[10],na:r[11],lq:r[12],la:r[13],dq:r[14]||0,da:r[15]||0}:{})};
   });
   const dt=new Date(d.asof+'T00:00:00');
   {const g=d.generated?new Date(d.generated.replace(' ','T')+':00'):null;
@@ -328,10 +331,10 @@ function filtered(){
   if(F.status){const by=group(rs,r=>r.shop);const ok=new Set(Object.entries(by).filter(([,o])=>st(met(o).rr)===F.status).map(([k])=>+k));rs=rs.filter(r=>ok.has(r.shop))}
   return rs;
 }
-function group(rs,kf){const o={};for(const r of rs){const k=kf(r);const a=o[k]||(o[k]={tq:0,ta:0,aq:0,aa:0,sq:0,sa:0,nq:0,na:0,lq:0,la:0,pq:0,pa:0});for(const f of['tq','ta','aq','aa','sq','sa','nq','na','lq','la','pq','pa'])a[f]+=r[f]}return o}
+function group(rs,kf){const o={};for(const r of rs){const k=kf(r);const a=o[k]||(o[k]={tq:0,ta:0,aq:0,aa:0,sq:0,sa:0,nq:0,na:0,lq:0,la:0,pq:0,pa:0,dq:0,da:0});for(const f of['tq','ta','aq','aa','sq','sa','nq','na','lq','la','pq','pa','dq','da'])a[f]+=r[f]}return o}
 function met(o,m=S.m){
   const t=o['t'+m],a=o['a'+m],td=o['p'+m],rr=td?a/td:NaN,rv=td?rr*t:a/D.day*D.days;
-  return{tgt:t,act:a,ttd:td,ph:t?td/t:NaN,rrv:rv,ach:t?a/t:NaN,rr,mom:o['n'+m]?rv/o['n'+m]-1:NaN,wow:o['l'+m]?a/o['l'+m]-1:NaN,stk:m==='a'?o.sa:o.sq,stq:o.sq,sta:o.sa,cover:o.aq?o.sq/(o.aq/D.day*7):NaN};
+  return{tgt:t,act:a,ttd:td,ph:t?td/t:NaN,rrv:rv,ach:t?a/t:NaN,rr,mom:o['n'+m]?rv/o['n'+m]-1:NaN,wow:o['l'+m]?(D.realHist?o['d'+m]:a)/o['l'+m]-1:NaN,stk:m==='a'?o.sa:o.sq,stq:o.sq,sta:o.sa,cover:o.aq?o.sq/(o.aq/D.day*7):NaN};
 }
 const dimOf=r=>({area:r.s.area,zone:r.s.zone,type:r.s.type,tier:'Tier '+r.s.tier,gbrand:gbn(r.gb),brand:r.br})[S.view];
 const gbn=g=>g==='3RD_PARTY'?'3RD PARTY':g;
@@ -345,7 +348,7 @@ function render(){syncChrome();const rs=filtered();const v=$('#view-out');
   if(!rs.length&&!isFam()){v.innerHTML='<div class="card empty">ไม่มีข้อมูลตามตัวกรองนี้ — ลองกด Clear Filters</div>';return}
   {const T=group(rs,()=>1)[1];PHNOW=T&&T.ta?T.pa/T.ta:0}
   const fn={stock:vStock,ap5:vAp5,apa:vAp5,aw:vAp5,overview:vOverview,cat:vCat,brand:vBrand,rank:vRank,daily:vDaily,staff:vStaff,focus:vFocus,att:vAtt,promo:vPromo}[S.tab];
-  v.innerHTML=fn(rs);addShots();bindTable();bindStock();if(S.tab==='daily')drawTrend(rs);
+  v.innerHTML=fn(rs);addShots();bindTable();bindStock();drawTrends();if(S.tab==='daily')drawTrend(rs);
 }
 function kpis(rs){
   const T=met(group(rs,()=>1)[1]);const cur=S.m==='a'?'฿':'';
@@ -358,7 +361,7 @@ function kpis(rs){
   <div class="card kpi" style="--c:#B45309"><div class="kl">%ACHIEVEMENT</div><div class="kv num ${st(T.rr)}">${pct(T.ach)}</div><div class="ks">เป้าสะสม W${weekOf(D.day)+1} (Phasing 877X) ${pct(T.ph)}</div></div>
   <div class="card kpi" style="--c:#EF4444"><div class="kl">%RUNRATE</div><div class="kv num ${st(T.rr)}">${pct(T.rr)}</div><div class="ks">Runrate <span class="num">${fmt(T.rrv)}</span><br>เป้าสะสม <span class="num">${fmt(T.ttd)}</span></div></div>
   <div class="card kpi" style="--c:#475569"><div class="kl">STOCK VALUE</div><div class="kv num">฿${fmt(T.sta)}</div><div class="ks num">${fmt(T.stq)} ชิ้น · Cover ${isFinite(T.cover)?T.cover.toFixed(1):'–'} wk</div></div>
-  <div class="card kpi" style="--c:#991B1B"><div class="kl">%MOM / %WOW</div><div class="kv sm num">${arr(T.mom)} / ${arr(T.wow)}</div><div class="ks">Runrate เทียบเดือนก่อน / วันเดียวกันสัปดาห์ก่อน <span class="mock">จำลอง</span></div></div>
+  <div class="card kpi" style="--c:#991B1B"><div class="kl">%MOM / %WOW</div><div class="kv sm num">${arr(T.mom)} / ${arr(T.wow)}</div><div class="ks">Runrate เทียบเดือนก่อน / วันเดียวกันสัปดาห์ก่อน ${D.realHist?'':'<span class="mock">จำลอง</span>'}</div></div>
   <div class="card kpi" style="--c:#10B981"><div class="kl">${VL()} ที่ดีสุด / ต้องเร่ง (%RR)</div><div class="duo"><div><b>BEST</b>${top.map(([k,v])=>`<div><span>${lab(k)}</span><span class="g num">${pct(v,0)}</span></div>`).join('')}</div><div><b>NEED PUSH</b>${bot.map(([k,v])=>`<div><span>${lab(k)}</span><span class="r num">${pct(v,0)}</span></div>`).join('')}</div></div></div>
   </section>`;
 }
@@ -377,8 +380,8 @@ function areaCharts(rs,dimf=dimOf,title=VL()){
   const gc=v=>v>=0?'var(--g)':'var(--r)',gb=v=>v>=0?'#6EE7B7':'#FCA5A5';
   return `<section class="charts">
   <div class="card"><p class="ct">%Runrate by ${title}</p><p class="cs">เส้นประ = 100% Target · แท่งสีทอง = เกิน 80%</p>${bars(rr,{max:mx,target:1,color:v=>v>=1?'var(--g)':v>=.8?'var(--y)':'#FCA5A5',txt:v=>v>=1?'var(--g)':v>=.8?'#D97706':'var(--r)'})}</div>
-  <div class="card"><p class="ct">%MoM by ${title}</p><p class="cs">Runrate เทียบยอดขายเดือนก่อนทั้งเดือน <span class="mock">จำลอง</span></p>${bars(mom,{max:mm,color:gb,txt:gc})}</div>
-  <div class="card"><p class="ct">%WoW by ${title}</p><p class="cs">เทียบวันเดียวกันสัปดาห์ก่อน <span class="mock">จำลอง</span></p>${up.length?`<div class="sub g">▲ เพิ่มขึ้น</div>${bars(up,{max:wm,color:gb,txt:gc})}`:''}${dn.length?`<div class="sub r">▼ ลดลง</div>${bars(dn,{max:wm,color:gb,txt:gc})}`:''}</div>
+  <div class="card"><p class="ct">%MoM by ${title}</p><p class="cs">Runrate เทียบยอดขายเดือนก่อนทั้งเดือน ${D.realHist?'':'<span class="mock">จำลอง</span>'}</p>${bars(mom,{max:mm,color:gb,txt:gc})}</div>
+  <div class="card"><p class="ct">%WoW by ${title}</p><p class="cs">เทียบวันเดียวกันสัปดาห์ก่อน ณ เวลาเดียวกัน ${D.realHist?'':'<span class="mock">จำลอง</span>'}</p>${up.length?`<div class="sub g">▲ เพิ่มขึ้น</div>${bars(up,{max:wm,color:gb,txt:gc})}`:''}${dn.length?`<div class="sub r">▼ ลดลง</div>${bars(dn,{max:wm,color:gb,txt:gc})}`:''}</div>
   </section>`;
 }
 /* category table */
@@ -432,7 +435,7 @@ function bindTable(){
   document.querySelectorAll('[data-shot]').forEach(bt=>bt.onclick=()=>shot(document.getElementById(bt.dataset.shot)));
   const rb=$('#rsort');if(rb)rb.onclick=()=>{S.rsort=-S.rsort;render()};
 }
-function vOverview(rs){return kpis(rs)+areaCharts(rs)+catTable(rs)}
+function vOverview(rs){return kpis(rs)+trendCard('ov',null,rs)+areaCharts(rs)+catTable(rs)}
 function vCat(rs){
   const G=Object.entries(group(rs,r=>r.k)).map(([k,o])=>[cname(k),met(o)]);
   const tot=G.reduce((s,x)=>s+x[1].act,0);
@@ -453,9 +456,9 @@ function vDaily(rs){
   const w=G.map(([k,m])=>[k,m.wow]).filter(x=>isFinite(x[1])).sort((a,b)=>b[1]-a[1]);
   const mo=G.map(([k,m])=>[k,m.mom]).filter(x=>isFinite(x[1])).sort((a,b)=>b[1]-a[1]);
   const gc=v=>v>=0?'var(--g)':'var(--r)',gb=v=>v>=0?'#6EE7B7':'#FCA5A5';
-  return kpis(rs)+weekTable(rs)+`<section class="card"><p class="ct">Daily Trend · ${S.m==='a'?'Net Amount (฿)':'Quantity'}</p><p class="cs">1 Dec = ยอดจริงจาก Daily Sale (Map กับ Master data mat) · 1–30 Nov <span class="mock">จำลอง</span> · เส้นประ = เป้าต่อวันของ Week ปัจจุบัน (Phasing 877X)</p><div class="fig"><svg id="trend"></svg></div></section>
-  <section class="grid2"><div class="card"><p class="ct">%WoW by Category</p><p class="cs">วันนี้เทียบวันเดียวกันสัปดาห์ก่อน <span class="mock">จำลอง</span></p>${bars(w,{max:Math.max(.05,...w.map(x=>Math.abs(x[1]))),color:gb,txt:gc})}</div>
-  <div class="card"><p class="ct">%MoM by Category</p><p class="cs">Runrate เทียบเดือนก่อน <span class="mock">จำลอง</span></p>${bars(mo,{max:Math.max(.05,...mo.map(x=>Math.abs(x[1]))),color:gb,txt:gc})}</div></section>`;
+  return kpis(rs)+weekTable(rs)+`<section class="card"><p class="ct">Daily Trend · ${S.m==='a'?'Net Amount (฿)':'Quantity'}</p><p class="cs">1 Dec = ยอดจริงจาก Daily Sale (Map กับ Master data mat) · 1–30 Nov ${D.realHist?'':'<span class="mock">จำลอง</span>'} · เส้นประ = เป้าต่อวันของ Week ปัจจุบัน (Phasing 877X)</p><div class="fig"><svg id="trend"></svg></div></section>
+  <section class="grid2"><div class="card"><p class="ct">%WoW by Category</p><p class="cs">วันนี้เทียบวันเดียวกันสัปดาห์ก่อน ${D.realHist?'':'<span class="mock">จำลอง</span>'}</p>${bars(w,{max:Math.max(.05,...w.map(x=>Math.abs(x[1]))),color:gb,txt:gc})}</div>
+  <div class="card"><p class="ct">%MoM by Category</p><p class="cs">Runrate เทียบเดือนก่อน ${D.realHist?'':'<span class="mock">จำลอง</span>'}</p>${bars(mo,{max:Math.max(.05,...mo.map(x=>Math.abs(x[1]))),color:gb,txt:gc})}</div></section>`;
 }
 function pois(l,...k){const u=rnd(...k);let p=Math.exp(-l),c=p,n=0;while(u>c&&n<60){n++;p*=l/n;c+=p}return n}
 let APM=null;
@@ -511,7 +514,7 @@ function vAp5(){
   const sum=f=>L.reduce((t,x)=>t+x[f],0);
   const q=sum('q'),a=sum('a'),dc=sum('dc'),sq=sum('sq'),sv=sum('sv'),cq=sum('cq'),ca=sum('ca'),tt=sum('t'),PG=D.PH.G,ttd=tt*PG,rrT=ttd?q/ttd:NaN;
   const withS=L.filter(x=>x.sq>0).length,sell=L.filter(x=>x.q>0).length,oos=L.filter(x=>x.sq<=0);
-  const cover=q?sq/(q/D.day):Infinity;
+  const mtdQ=L.reduce((t,x)=>t+(A.mtd?(A.mtd[x.s.code]||0):x.q),0);const cover=mtdQ?sq/(mtdQ/D.day):Infinity;
   const LV={zone:['REGION',x=>x.s.zone],area:['AREA',x=>x.s.area],type:['TYPE SHOP',x=>x.s.type],shop:['SHOP NAME',x=>x.s.code]};
   const[lvName,lvKey]=LV[S.apLv];
   const D3=Object.entries(L.reduce((o,x)=>{const k=lvKey(x);const g=o[k]||(o[k]={n:0,ws:0,q:0,a:0,sq:0,cq:0,t:0,pp:0});g.n++;g.ws+=x.sq>0;g.q+=x.q;g.a+=x.a;g.sq+=x.sq;g.cq+=x.cq;g.t+=x.t;g.pp+=x.pp;return o},{})).map(([k,g])=>{g.k=k;g.nm=S.apLv==='shop'?SH[k].name:k;g.sub=S.apLv==='shop'?SH[k].area:'';g.ttd=g.t*PG;g.rr=g.ttd?g.q/g.ttd:NaN;g.ach=g.t?g.q/g.t:NaN;g.cov=g.q?g.sq/(g.q/D.day):Infinity;return g});
@@ -557,6 +560,7 @@ function vAp5(){
     const row=(g,good)=>`<div class="tbr">${rk(g.rk,good)}<span class="nm">${esc(g.k)}</span><span class="chip ${c(g.a)}">${pct(g.a)}</span><small class="num">${fmt(g.q)} / ${g.td.toFixed(1)}</small></div>`;
     return `<section class="card" id="tb3"><div class="th" style="margin-bottom:8px"><div><b>TOP 3 / BOTTOM 3</b> <span class="note">by Area · %ACH Day (Actual / Target Day) · สี: เขียว ≥100% · เหลือง 80–99% · แดง &lt;80%</span></div><button class="ib sm" data-shot="tb3" data-html2canvas-ignore aria-label="บันทึกภาพส่วนนี้"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button></div>
     <div class="tb"><div><div class="tbh g">▲ TOP 3</div>${top.map(g=>row(g,1)).join('')}</div><div><div class="tbh r">▼ BOTTOM 3</div>${bot.map(g=>row(g,0)).join('')}</div></div></section>`})()}
+  ${trendCard('fam',({ap:0,apa:1,aw:2})[AK()],[])}
   ${apGrid(L,'zone')}
   ${apGrid(L,S.apLv==='zone'?'area':S.apLv)}
   <section class="charts">
@@ -690,6 +694,70 @@ async function exportStock(){
   const fn=`GIA_Stock_vs_SaleOut_${D.asof}`;
   try{await loadLib('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),'By '+R.lvN.slice(0,25));XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(b),'By SKU');await save(fn+'.xlsx',new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})]))}
   catch(e){await save(fn+'.csv','﻿'+a.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n'))}
+}
+
+/* ---------- Trends (Daily / Weekly / Monthly) ---------- */
+const TRC={};let TRO=[];
+function trendData(fam){
+  const T=D.trend;if(!T)return null;const F=S.f;
+  const az={};for(const sh of Object.values(SH))az[sh.area]=sh.zone;
+  const aOk=T.areas.map(a=>(!F.zone||az[a]===F.zone)&&(!F.area||a===F.area));
+  const m=fam==null?(S.m==='a'?5:4):4;const cur=Array(32).fill(0),prev=Array(32).fill(0);
+  if(fam==null){const cOk=D.cats.map(c=>(S.grp==='ALL'||c[0]===S.grp)&&(!F.cat||c===F.cat));
+    for(const r of T.rows){if(!aOk[r[0]]||!cOk[r[1]])continue;(r[2]?cur:prev)[r[3]]+=r[m]}}
+  else for(const r of T.fam){if(r[0]!==fam||!aOk[r[1]])continue;(r[2]?cur:prev)[r[3]]+=r[m]}
+  return{cur,prev,unit:fam==null&&S.m==='a'?'฿':'ชิ้น'};
+}
+function dayTarget(fam,rs){ // array 1..31 of phased daily target
+  const t=Array(32).fill(0);
+  const add=(tot,g)=>D.weeks.forEach(([a,b],i)=>{for(let d=a;d<=b;d++)t[d]+=tot*D.phase[g][i]/(b-a+1)});
+  if(fam==null){const G={G:0,A:0,I:0};for(const r of rs)G[r.g]+=r['t'+S.m];for(const g in G)if(G[g])add(G[g],g)}
+  else{const A=D[['ap','apa','aw'][fam]],F=S.f;let tot=0;for(const sh of Object.values(SH)){if((F.zone&&sh.zone!==F.zone)||(F.area&&sh.area!==F.area)||(F.type&&sh.type!==F.type)||(F.tier&&sh.tier!==F.tier)||(F.shop&&String(sh.code)!==F.shop))continue;tot+=((A.tgt||{})[sh.code]||[0])[0]}add(tot,'G')}
+  return t;
+}
+function trendCard(id,fam,rs){
+  const T=D.trend;if(!T)return '';
+  const td=trendData(fam);TRC[id]={fam,td,tgt:dayTarget(fam,rs)};
+  const v=S.trV||'daily',th=n=>new Date(n+'-01T00:00:00').toLocaleDateString('th-TH-u-ca-gregory',{month:'short',year:'numeric'});
+  const cu=th(T.cur),pv=th(T.prev);const unit=td.unit==='฿'?'Net Amount':'QTY';
+  const sub=v==='daily'?`รายวัน ${cu} เทียบ ${pv} (วันเดียวกันของเดือน)`:v==='weekly'?`ราย Week ${cu} เทียบช่วงวันเดียวกันของ ${pv}`:`ยอดทั้งเดือน ${pv} เทียบ ${cu} (MTD / Runrate / Target)`;
+  return `<section class="card trcard"><div class="th"><div style="display:flex;gap:12px;align-items:center"><div class="tri"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 17l6-6 4 4 8-8"/></svg></div><div><h2 style="margin:0">Trends — ${unit}</h2><div class="note" style="margin:0">${sub} · ตามตัวกรอง Category / Zone / AREA${T.hasPrev?'':' · ยังไม่มีข้อมูลเดือนก่อน'}</div></div></div>
+  <div class="seg trv" data-html2canvas-ignore>${[['daily','Daily'],['weekly','Weekly'],['monthly','Monthly']].map(([k,l])=>`<button data-v="${k}" class="${v===k?'on':''}">${l}</button>`).join('')}</div></div>
+  <div class="trleg"><span><i style="background:#3B82F6"></i>${cu}</span><span><i style="background:#9CA3AF"></i>${pv}</span><span><i style="background:#F59E0B"></i>Target</span></div>
+  <div class="fig" style="height:300px"><svg data-trend="${id}"></svg></div></section>`;
+}
+function smooth(P){if(P.length<2)return P.length?`M${P[0][0]},${P[0][1]}`:'';let d=`M${P[0][0]},${P[0][1]}`;for(let i=0;i<P.length-1;i++){const p0=P[i-1]||P[i],p1=P[i],p2=P[i+1],p3=P[i+2]||p2;const c1=[p1[0]+(p2[0]-p0[0])/6,p1[1]+(p2[1]-p0[1])/6],c2=[p2[0]-(p3[0]-p1[0])/6,p2[1]-(p3[1]-p1[1])/6];d+=`C${c1[0]},${c1[1]} ${c2[0]},${c2[1]} ${p2[0]},${p2[1]}`}return d}
+function drawTrends(){
+  TRO.forEach(o=>o.disconnect());TRO=[];
+  document.querySelectorAll('svg[data-trend]').forEach(svg=>{
+    const C=TRC[svg.dataset.trend];if(!C)return;const v=S.trV||'daily';
+    const draw=()=>{const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;const pl=56,pr=16,pt=14,pb=30;
+      const dark=document.documentElement.dataset.theme==='dark',gl=dark?'#24324D':'#E9EEF5',tx=dark?'#94A3B8':'#64748B';
+      const fm=n=>C.td.unit==='฿'?sh(n):(Math.abs(n)>=1000?sh(n):fmt(n));let g='';
+      if(v==='daily'){
+        const nd=Math.max(D.days,D.trend.prevDays),cur=C.td.cur.slice(1,D.day+1),prev=C.td.prev.slice(1,D.trend.prevDays+1),tg=C.tgt.slice(1,D.days+1);
+        const mx=Math.max(1,...cur,...prev,...tg)*1.12;const x=i=>pl+i*(W-pl-pr)/(nd-1),y=val=>pt+(H-pt-pb)*(1-val/mx);
+        for(let k=0;k<=4;k++){const val=mx*k/4;g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(val)}" y2="${y(val)}" stroke="${gl}"/><text x="${pl-8}" y="${y(val)+4}" text-anchor="end" font-size="11" fill="${tx}">${fm(val)}</text>`}
+        const st=W<520?5:W<900?2:1;for(let i=0;i<nd;i+=st)g+=`<text x="${x(i)}" y="${H-8}" text-anchor="middle" font-size="11" fill="${tx}">${i+1}</text>`;
+        g+=`<path d="${tg.map((val,i)=>(i?"L":"M")+x(i)+","+y(val)).join("")}" fill="none" stroke="#F59E0B" stroke-width="1.5" stroke-dasharray="2 4"/>`;
+        if(D.trend.hasPrev)g+=`<path d="${smooth(prev.map((val,i)=>[x(i),y(val)]))}" fill="none" stroke="#9CA3AF" stroke-width="2" stroke-dasharray="5 5"/>`;
+        g+=`<path d="${smooth(cur.map((val,i)=>[x(i),y(val)]))}" fill="none" stroke="#3B82F6" stroke-width="2.5"/>`;
+        cur.forEach((val,i)=>{g+=`<circle cx="${x(i)}" cy="${y(val)}" r="4.5" fill="${dark?'#111A2E':'#fff'}" stroke="#3B82F6" stroke-width="2"><title>${i+1}: ${fm(val)} (เดือนก่อน ${fm(prev[i]||0)} · เป้า ${fm(tg[i]||0)})</title></circle>`});
+        const li=cur.length-1;if(li>=0)g+=`<text x="${Math.min(x(li)+8,W-pr-60)}" y="${y(cur[li])-10}" font-size="12" font-weight="700" fill="#2563EB">${fm(cur[li])}</text>`;
+      }else{
+        let G=[];
+        if(v==='weekly'){G=D.weeks.map(([a,b],i)=>{const s=(arr,lo,hi)=>arr.slice(lo,hi+1).reduce((t,z)=>t+z,0);return{l:`W${i+1} (${a}–${b})`,c:a<=D.day?s(C.td.cur,a,Math.min(b,D.day)):null,p:s(C.td.prev,a,Math.min(b,D.trend.prevDays)),t:s(C.tgt,a,b)}})}
+        else{const c=C.td.cur.reduce((t,z)=>t+z,0),p=C.td.prev.reduce((t,z)=>t+z,0),t=C.tgt.reduce((a,b)=>a+b,0),ttd=C.tgt.slice(0,D.day+1).reduce((a,b)=>a+b,0);G=[{l:new Date(D.trend.prev+'-01T00:00:00').toLocaleDateString('th-TH-u-ca-gregory',{month:'short'})+' (ทั้งเดือน)',c:null,p,t:null},{l:new Date(D.trend.cur+'-01T00:00:00').toLocaleDateString('th-TH-u-ca-gregory',{month:'short'})+' MTD',c,p:null,t:ttd},{l:'Runrate เดือนนี้',c:ttd?c/ttd*t:0,p:null,t}]}
+        const mx=Math.max(1,...G.flatMap(o=>[o.c||0,o.p||0,o.t||0]))*1.15;const y=val=>pt+(H-pt-pb)*(1-val/mx),bw=(W-pl-pr)/G.length;
+        for(let k=0;k<=4;k++){const val=mx*k/4;g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(val)}" y2="${y(val)}" stroke="${gl}"/><text x="${pl-8}" y="${y(val)+4}" text-anchor="end" font-size="11" fill="${tx}">${fm(val)}</text>`}
+        G.forEach((o,i)=>{const cx=pl+bw*i+bw/2,w=Math.min(46,bw/4);const bars=[[o.p,'#CBD5E1'],[o.c,'#3B82F6'],[o.t,'#FCD34D']].filter(b=>b[0]!=null);const tw=bars.length*w+(bars.length-1)*6;let x0=cx-tw/2;
+          bars.forEach(([val,col])=>{g+=`<rect x="${x0}" y="${y(val)}" width="${w}" height="${Math.max(0,y(0)-y(val))}" rx="6" fill="${col}"><title>${fm(val)}</title></rect><text x="${x0+w/2}" y="${y(val)-6}" text-anchor="middle" font-size="11" font-weight="700" fill="${tx}">${fm(val)}</text>`;x0+=w+6});
+          g+=`<text x="${cx}" y="${H-8}" text-anchor="middle" font-size="12" fill="${tx}">${esc(o.l)}</text>`});
+      }
+      svg.innerHTML=g};
+    const ro=new ResizeObserver(draw);ro.observe(svg);TRO.push(ro);
+  });
+  document.querySelectorAll('.trv').forEach(sg=>sg.onclick=e=>{const b=e.target.closest('button');if(b){S.trV=b.dataset.v;render()}});
 }
 let AP5T=null;
 let trendRO;
