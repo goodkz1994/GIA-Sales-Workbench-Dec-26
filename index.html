@@ -256,7 +256,7 @@ const st=rr=>rr>=1?'g':rr>=.8?'y':'r';
 const stc=rr=>rr>=1?'var(--g)':rr>=.8?'var(--y)':'var(--r2)';
 
 /* ---------- data load ---------- */
-fetch('data.json').then(r=>r.json()).then(init).catch(e=>{$('#view-out').innerHTML='<div class="empty">โหลดข้อมูลไม่สำเร็จ</div>'});
+fetch('data.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(init).catch(e=>{$('#view-out').innerHTML='<div class="empty">โหลดข้อมูลไม่สำเร็จ</div>'});
 function init(d){
   D=d;
   for(const s of d.shops)SH[s[0]]={code:s[0],name:s[1],zone:s[2],area:s[3],type:s[4],tier:s[5]};
