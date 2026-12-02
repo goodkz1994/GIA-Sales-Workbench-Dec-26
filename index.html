@@ -355,7 +355,7 @@ function filtered(){
 function group(rs,kf){const o={};for(const r of rs){const k=kf(r);const a=o[k]||(o[k]={tq:0,ta:0,aq:0,aa:0,sq:0,sa:0,nq:0,na:0,lq:0,la:0,pq:0,pa:0,dq:0,da:0,l4q:0,l4a:0});for(const f of['tq','ta','aq','aa','sq','sa','nq','na','lq','la','pq','pa','dq','da','l4q','l4a'])a[f]+=r[f]||0}return o}
 function met(o,m=S.m){
   const t=o['t'+m],a=o['a'+m],td=o['p'+m],rr=td?a/td:NaN,rv=td?rr*t:a/D.day*D.days;
-  return{tgt:t,act:a,ttd:td,ph:t?td/t:NaN,rrv:rv,ach:t?a/t:NaN,rr,mom:o['n'+m]?rv/o['n'+m]-1:NaN,wow:o['l'+m]?(D.realHist?o['d'+m]:a)/o['l'+m]-1:NaN,stk:m==='a'?o.sa:o.sq,stq:o.sq,sta:o.sa,cover:o.aq?o.sq/(o.aq/D.day*7):NaN};
+  return{tgt:t,act:a,ttd:td,ph:t?td/t:NaN,rrv:rv,ach:t?a/t:NaN,rr,mom:o['n'+m]?rv/o['n'+m]-1:NaN,wow:o['l'+m]?(D.realHist?o['d'+m]:a)/o['l'+m]-1:NaN,stk:m==='a'?o.sa:o.sq,stq:o.sq,sta:o.sa,cover:o.l4q>0?o.sq/(o.l4q/4):(o.aq?o.sq/(o.aq/D.day*7):NaN)};
 }
 const dimOf=r=>({area:r.s.area,zone:r.s.zone,type:r.s.type,tier:'Tier '+r.s.tier,gbrand:gbn(r.gb),brand:r.br})[S.view];
 const gbn=g=>g==='3RD_PARTY'?'3RD PARTY':g;
