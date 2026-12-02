@@ -205,7 +205,7 @@ textarea{width:100%;min-height:300px;border:1px solid var(--line);border-radius:
   <div class="brand"><div class="logo">G</div><div>GIA Sales<small>Retail Sales Workbench</small></div></div>
   <div class="tabs" id="tabs"></div>
   <div class="right">
-    <div class="seg" id="mode" title="โหมดหมวดสินค้า"></div>
+    <div class="seg" id="mode" title="โหมดหมวดสินค้า" style="display:none"></div>
     <button class="ib" id="theme" aria-label="สลับ Dark/Light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg></button>
   </div>
 </nav>
@@ -215,7 +215,7 @@ textarea{width:100%;min-height:300px;border:1px solid var(--line);border-radius:
     <h1><span id="title">ALL GIA · Overview Area</span><span class="badge" id="asof">กำลังโหลด…</span></h1>
     <div class="ctrl">
       <label>MONTH<select id="month"><option>Dec 2026</option></select></label>
-      <label>VIEW / CATEGORY<select id="view"><option value="area">AREA</option><option value="zone">ZONE</option><option value="type">TYPE SHOP</option><option value="tier">TIER (SIZE)</option><option value="gbrand">GROUP BRAND</option><option value="brand">BRAND</option></select></label>
+      <label style="display:none">VIEW / CATEGORY<select id="view"><option value="area">AREA</option><option value="zone">ZONE</option><option value="type">TYPE SHOP</option><option value="tier">TIER (SIZE)</option><option value="gbrand">GROUP BRAND</option><option value="brand">BRAND</option></select></label>
       <button class="btn" id="line">สรุปสำหรับ LINE</button>
       <button class="ib" id="shot" aria-label="บันทึกภาพหน้าจอ"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
     </div>
