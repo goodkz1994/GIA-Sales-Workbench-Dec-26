@@ -520,7 +520,7 @@ function noSale(rs){
   <div style="display:flex;gap:8px;align-items:center"><div class="seg nslv">${[['area','By Area'],['type','By Type Shop'],['shop','By Shop']].map(([k,l])=>`<button data-l="${k}" class="${lv===k?'on':''}">${l}</button>`).join('')}</div><button class="ib sm" data-shot="nsa" data-html2canvas-ignore aria-label="บันทึกภาพส่วนนี้">${CAM}</button></div></div>
   <div class="tw"${lv==='shop'?' style="max-height:560px"':''}>${body}</div></section>`;
 }
-function vOverview(rs){return kpis(rs)+execInsights(rs)+noSale(rs)+tvaTable(rs)+tvaTable(rs,1)+trendCard('ov',null,rs)}
+function vOverview(rs){return kpis(rs)+execInsights(rs)+tvaTable(rs)+tvaTable(rs,1)+noSale(rs)+trendCard('ov',null,rs)}
 function vCat(rs){
   const G=Object.entries(group(rs,r=>r.k)).map(([k,o])=>[cname(k),met(o)]);
   const tot=G.reduce((s,x)=>s+x[1].act,0);
