@@ -674,7 +674,6 @@ function vAp5(){
   <div class="card kpi" style="--c:#3B82F6"><div class="kl">GAP</div><div class="kv num ${gap>=0?'g':'r'}">${gap>=0?'+':''}${gap.toFixed(1)} <span style="font-size:.55em;color:var(--mut)">ชิ้น</span></div><div class="ks num">เทียบเป้าสะสมถึงวันนี้ ${ttd.toFixed(1)} · ขาดอีก ${fmt(Math.max(0,-gm))} ชิ้น ถึงเป้าเดือน ${fmt(tt)}</div></div>`})()}
   <div class="card kpi" style="--c:#475569"><div class="kl">STOCK ที่สาขา</div><div class="kv num">${fmt(sq)} ชิ้น</div><div class="ks num">฿${fmt(sv)} · Cover ${isFinite(cover)?cover.toFixed(0)+' วัน':'–'}</div></div>
   </section>
-  ${famInsights(L,A)}
   ${(()=>{const PG1=D.phase.G[0]/8;const G={};for(const x of L){const g=G[x.s.area]||(G[x.s.area]={k:x.s.area,q:0,t:0});g.q+=x.q;g.t+=x.t}
     const R=Object.values(G).filter(g=>g.t>0).map(g=>({...g,td:g.t*PG1,a:g.q/(g.t*PG1)})).sort((x,y)=>y.a-x.a||y.q-x.q);R.forEach((g,i)=>g.rk=i+1);
     const n=R.length,top=R.slice(0,3),bot=R.slice(-3).reverse().filter(g=>!top.includes(g)||n>3);
@@ -695,7 +694,8 @@ function vAp5(){
   <section class="grid2">
   <div class="card"><p class="ct">พนักงานที่ขาย ${esc(A.label)}</p>${tbl(SL,[['พนักงาน',x=>esc(D.names[x.c]||x.c)],['SHOP',x=>esc(sn(SH[x.sh].name))],['ชิ้น',x=>fmt(x.q)],['NET',x=>fmt(x.a)]])}</div>
   <div class="card"><p class="ct">โปรโมชันที่ใช้</p>${tbl(PL,[['PROMOTION',x=>'<b>'+esc(x.p)+'</b>'],['ชิ้น',x=>fmt(x.q)],['NET',x=>fmt(x.a)],['ส่วนลด',x=>fmt(x.d)],['฿/ชิ้น',x=>x.q?fmt(x.a/x.q):'–']])}</div>
-  </section>`;
+  </section>
+  ${famInsights(L,A)}`;
 }
 function weekTable(rs){
   const m=S.m,G=group(rs,r=>r.g),cur=weekOf(D.day);const gs=['G','A','I'].filter(g=>G[g]);
