@@ -304,6 +304,7 @@ function buildChrome(){
 function setGrp(g){S.grp=g;S.f.cat='';if(S.f.brand&&!S.f.brand.startsWith('g:'))S.f.brand='';render()}
 function opts(id,label,vals,cur,lab=v=>v){$(id).innerHTML=`<option value="">${label}: ทั้งหมด</option>`+vals.map(v=>`<option value="${esc(v)}"${v==cur?' selected':''}>${esc(lab(v))}</option>`).join('')}
 function syncChrome(){
+  {const fx=['ap5','apa','aw','stock'].includes(S.tab);$('#meas').style.display=fx?'none':'';let u=$('#measU');if(!u){u=document.createElement('span');u.id='measU';u.className='note';u.style.cssText='align-self:center;padding:0 6px';$('#meas').after(u)}u.textContent=fx?(S.tab==='stock'?'หน่วย: ชิ้น และ ฿ (แสดงทั้งคู่)':'หน่วย: ชิ้น (Target ตั้งเป็นชิ้น)'):'';u.style.display=fx?'':'none'}
   const cnt={G:0,I:0,A:0};D.cats.forEach(c=>cnt[c[0]]++);
   $('#pills').innerHTML=Object.entries(GRP).map(([g,l])=>`<button class="cp${S.grp===g?' on':''}" data-g="${g}">${l}${g==='ALL'?'':` <span>(${cnt[g]} Category)</span>`}</button>`).join('');
   $('#mode').innerHTML=['ALL','G','A','I'].map(g=>`<button data-g="${g}" class="${S.grp===g?'on':''}">${g==='ALL'?'GIA':g}</button>`).join('');
