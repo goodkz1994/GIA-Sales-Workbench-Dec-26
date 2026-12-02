@@ -202,6 +202,9 @@ textarea{width:100%;min-height:300px;border:1px solid var(--line);border-radius:
 .hbc{box-shadow:none;border:1px solid var(--line)}.hbl{display:grid;gap:5px;margin-top:8px}.hbr{display:grid;grid-template-columns:minmax(0,12.5em) minmax(0,1fr);gap:8px;align-items:center;font-size:12.5px}
 .hbk{text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ink)}.hbt{display:flex;align-items:center;gap:6px;min-width:0}.hbb{height:18px;background:#111827;border-radius:2px;min-width:1px;flex:0 0 auto;max-width:calc(100% - 52px)}
 .hbv{font-size:12px;font-weight:600;background:#EEF2F6;border-radius:4px;padding:1px 6px}.hlg{font-weight:500;color:var(--mut);margin-left:10px}.hlg i{display:inline-block;width:9px;height:9px;border-radius:2px;margin:0 4px 0 8px}.hbx{text-align:center;font-size:12px;font-weight:700;margin:8px 0 0}[data-theme=dark] .hbv{background:#334155}[data-theme=dark] .hbb[style*='#111827']{background:#E5E7EB!important}
+.tvt{width:100%;border-collapse:collapse;font-size:13.5px}.tvt th{background:#F1F5F9;color:#334155;font-weight:700;text-align:right;padding:8px 12px;position:sticky;top:0;z-index:1}.tvt th:first-child,.tvt td:first-child{text-align:left;width:36px}
+.tvt td{padding:7px 12px;border-top:1px solid var(--line);text-align:right}.tvt td.tn{text-align:left}.tvt .b{font-weight:700}.tvt .mut{color:var(--mut)}.tvt tfoot td{font-weight:700;background:#F8FAFC;position:sticky;bottom:0;border-top:2px solid #CBD5E1}
+.tvt tbody tr:hover{background:#F8FAFC}[data-theme=dark] .tvt th,[data-theme=dark] .tvt tfoot td{background:#1E293B;color:#E2E8F0}[data-theme=dark] .tvt tbody tr:hover{background:#1E293B}
 </style>
 </head>
 <body>
@@ -440,6 +443,7 @@ function addShots(){
   document.querySelectorAll('[data-shot]').forEach(bt=>bt.onclick=()=>shot(document.getElementById(bt.dataset.shot)));
 }
 function bindTable(){
+  const tl=$('#tvlv');if(tl)tl.onclick=e=>{const b=e.target.closest('[data-l]');if(b){S.tvLv=b.dataset.l;render()}};
   const t=$('#ctab');if(t){t.querySelector('thead').onclick=e=>{const h=e.target.closest('[data-s]');if(!h)return;const k=h.dataset.s;S.sort.d=S.sort.k===k?-S.sort.d:-1;S.sort.k=k;render()};
     t.querySelector('tbody').onclick=e=>{const b=e.target.closest('[data-cat]');if(b)drill(b.dataset.cat);const c=e.target.closest('[data-brand]');if(c){S.f.brand=c.dataset.brand;render()}const d=e.target.closest('[data-shop]');if(d){S.f.shop=d.dataset.shop;S.sort={k:'a.act',d:-1};document.querySelector('.tab[data-t="cat"]').click();scrollTo({top:0,behavior:'smooth'})}}}
   const x=$('#xls');if(x)x.onclick=exportXls;
@@ -449,7 +453,23 @@ function bindTable(){
   document.querySelectorAll('[data-shot]').forEach(bt=>bt.onclick=()=>shot(document.getElementById(bt.dataset.shot)));
   const rb=$('#rsort');if(rb)rb.onclick=()=>{S.rsort=-S.rsort;render()};
 }
-function vOverview(rs){return kpis(rs)+trendCard('ov',null,rs)+areaCharts(rs)+catTable(rs,r=>r.shop,c=>SH[c]?SH[c].name.replace(/^True Shop /i,''):c,'Shop Performance','SHOP','shop')}
+function tvaTable(rs){
+  const lv=S.tvLv||'area',KF={area:r=>r.s.area,shop:r=>r.shop};const NF={area:k=>k,shop:k=>SH[k]?SH[k].name.replace(/^True Shop /i,''):k};
+  const km=v=>{if(!isFinite(v))return'–';const a=Math.abs(v);return a>=1e6?(v/1e6).toFixed(2)+'M':a>=1e3?(v/1e3).toFixed(1)+'K':fmt(v)};
+  const L=Object.entries(group(rs,KF[lv])).map(([k,o])=>({k,n:NF[lv](k),m:met(o)})).filter(x=>x.m.tgt>0||x.m.act>0);
+  L.sort((a,b)=>(isFinite(b.m.rr)?b.m.rr:-1)-(isFinite(a.m.rr)?a.m.rr:-1)||b.m.act-a.m.act);
+  const T=met(group(rs,()=>1)[1]||{});
+  const rc=v=>!isFinite(v)?'':v>=1?'g':v>=.8?'y':'r';
+  const ch=v=>isFinite(v)?`<span class="${v>=0?'g':'r'}">${v>=0?'▲':'▼'} ${pct(Math.abs(v))}</span>`:'<span class="mut">–</span>';
+  const row=(i,x)=>`<tr><td class="num mut">${i}</td><td class="tn">${esc(x.n)}</td><td class="num">${km(x.m.tgt)}</td><td class="num">${km(x.m.act)}</td><td class="num">${pct(x.m.ach)}</td><td class="num">${km(x.m.rrv)}</td><td class="num b ${rc(x.m.rr)}">${pct(x.m.rr)}</td><td class="num">${ch(x.m.mom)}</td><td class="num">${ch(x.m.wow)}</td></tr>`;
+  const lab={area:'Area',shop:'Shop'}[lv];const unit=S.m==='a'?'Net':'Qty';
+  return `<section class="card" id="tva"><div class="th" style="margin-bottom:8px"><div><h2>Target vs Actual · ราย ${lab} <span class="note">— ${S.grp==='ALL'?'ทุก Category':GRP[S.grp]} · เรียงตาม %RR (${unit})</span></h2><div class="note">%RR = Actual ÷ เป้าสะสม · Run rate = %RR × Target · %MoM = Run rate เทียบยอดเดือนก่อนทั้งเดือน · %WoW = วันนี้เทียบวันเดียวกันสัปดาห์ก่อน ณ เวลาเดียวกัน · ตามตัวกรองด้านบน · สลับ Net/Qty ได้จากปุ่มด้านบน</div></div>
+  <div style="display:flex;gap:8px;align-items:center"><div class="seg" id="tvlv">${[['area','Area'],['shop','Shop']].map(([k,l])=>`<button data-l="${k}" class="${lv===k?'on':''}">${l}</button>`).join('')}</div><button class="ib sm" data-shot="tva" data-html2canvas-ignore aria-label="บันทึกภาพส่วนนี้">${CAM}</button></div></div>
+  <div class="tw tvw"${lv==='shop'?' style="max-height:620px"':''}><table class="tvt"><thead><tr><th>#</th><th style="text-align:left">${lab}</th><th>Target</th><th>Actual</th><th>%Ach</th><th>Run rate</th><th>%RR</th><th>%MoM</th><th>%WoW</th></tr></thead>
+  <tbody>${L.map((x,i)=>row(i+1,x)).join('')}</tbody>
+  <tfoot><tr><td></td><td class="tn">TOTAL</td><td class="num">${km(T.tgt)}</td><td class="num">${km(T.act)}</td><td class="num">${pct(T.ach)}</td><td class="num">${km(T.rrv)}</td><td class="num b ${rc(T.rr)}">${pct(T.rr)}</td><td class="num">${ch(T.mom)}</td><td class="num">${ch(T.wow)}</td></tr></tfoot></table></div></section>`;
+}
+function vOverview(rs){return kpis(rs)+tvaTable(rs)+trendCard('ov',null,rs)+areaCharts(rs)+catTable(rs,r=>r.shop,c=>SH[c]?SH[c].name.replace(/^True Shop /i,''):c,'Shop Performance','SHOP','shop')}
 function vCat(rs){
   const G=Object.entries(group(rs,r=>r.k)).map(([k,o])=>[cname(k),met(o)]);
   const tot=G.reduce((s,x)=>s+x[1].act,0);
