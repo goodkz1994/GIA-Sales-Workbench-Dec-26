@@ -560,9 +560,9 @@ function vAp5(){
     const row=(g,good)=>`<div class="tbr">${rk(g.rk,good)}<span class="nm">${esc(g.k)}</span><span class="chip ${c(g.a)}">${pct(g.a)}</span><small class="num">${fmt(g.q)} / ${g.td.toFixed(1)}</small></div>`;
     return `<section class="card" id="tb3"><div class="th" style="margin-bottom:8px"><div><b>TOP 3 / BOTTOM 3</b> <span class="note">by Area · %ACH Day (Actual / Target Day) · สี: เขียว ≥100% · เหลือง 80–99% · แดง &lt;80%</span></div><button class="ib sm" data-shot="tb3" data-html2canvas-ignore aria-label="บันทึกภาพส่วนนี้"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button></div>
     <div class="tb"><div><div class="tbh g">▲ TOP 3</div>${top.map(g=>row(g,1)).join('')}</div><div><div class="tbh r">▼ BOTTOM 3</div>${bot.map(g=>row(g,0)).join('')}</div></div></section>`})()}
-  ${trendCard('fam',({ap:0,apa:1,aw:2})[AK()],[])}
   ${apGrid(L,'zone')}
   ${apGrid(L,S.apLv==='zone'?'area':S.apLv)}
+  ${trendCard('fam',({ap:0,apa:1,aw:2})[AK()],[])}
   <section class="charts">
   <div class="card"><p class="ct">สาขาที่ขายได้</p><p class="cs">${top.length} สาขา · เรียงตามจำนวนชิ้น</p>${tbl(top,[['SHOP',x=>esc(sn(x.s.name))],['ชิ้น',x=>fmt(x.q)],['เป้า',x=>fmt(x.t)],['STOCK',x=>fmt(x.sq)]])}</div>
   <div class="card"><p class="ct">มีของแต่ยังไม่ขาย</p><p class="cs">${idle.length} สาขา · เรียงตาม Stock มากสุด — ควรผลักดันการขาย</p>${tbl(idle,[['SHOP',x=>esc(sn(x.s.name))],['STOCK',x=>fmt(x.sq)],['เป้า',x=>fmt(x.t)]])}</div>
