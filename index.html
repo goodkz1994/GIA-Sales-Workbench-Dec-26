@@ -613,6 +613,10 @@ function vStock(rs){
   // SKU
   const cats=new Set(rs.map(r=>r.ci)),brs=new Set(rs.map(r=>r.bi));const q=S.skQ.trim().toLowerCase();
   let K=(D.sku||[]).filter(r=>cats.has(r[2])&&(r[3]<0||brs.has(r[3]))).map(r=>{const avg=r[6]/D.day;return{mat:r[0],d:r[1],k:D.cats[r[2]],b:D.brands[r[3]]||'',sq:r[4],sv:r[5],q:r[6],a:r[7],sh:r[8],cov:avg>0?r[4]/avg:Infinity,st:r[6]+r[4]>0?r[6]/(r[6]+r[4]):NaN}});
+  const F_=S.f,shopF=!!(F_.zone||F_.area||F_.type||F_.tier||F_.shop);let skLoading=false;
+  if(shopF){if(!SKUSHOP){skLoading=true;fetch('skushop.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{SKUSHOP=j;if(S.tab==='stock')render()}).catch(()=>{})}
+    else{const okS=c=>{const s=SH[c];return s&&(!F_.zone||s.zone===F_.zone)&&(!F_.area||s.area===F_.area)&&(!F_.type||s.type===F_.type)&&(!F_.tier||s.tier===F_.tier)&&(!F_.shop||String(s.code)===F_.shop)};
+      K=K.map(x=>{const up=x.sq?x.sv/x.sq:0;let sq=0,q=0,a=0,sh=0;for(const[c,s1,q1,a1]of(SKUSHOP[x.mat]||[])){if(!okS(c))continue;sq+=s1;q+=q1;a+=a1;if(s1>0)sh++}const avg=q/D.day;return{...x,sq,sv:Math.round(sq*up),q,a,sh,cov:avg>0?sq/avg:Infinity,st:q+sq>0?q/(q+sq):NaN}}).filter(x=>x.sq||x.q)}}
   const kDead=K.filter(x=>x.q<=0&&x.sq>0),kDeadV=kDead.reduce((t,x)=>t+x.sv,0);
   if(q)K=K.filter(x=>(x.mat+' '+x.d+' '+x.b+' '+cname(x.k)).toLowerCase().includes(q));
   if(S.skDeadOnly)K=K.filter(x=>x.q<=0&&x.sq>0);
@@ -639,7 +643,7 @@ function vStock(rs){
   <div class="tw"><table id="sttab"><thead><tr>${cols.map(([k,l,al],i)=>`<th data-k="${k}" class="${i?'':'stk'}" style="${al?'text-align:left':''}">${l}${ar(S.stSort,k,S.stDir)}</th>`).join('')}</tr></thead>
   <tbody>${L.map(x=>`<tr><td class="stk" style="text-align:left">${S.stLv==='cat'?`<span class="cpill">${esc(x.n)}</span>`:esc(x.n)}</td><td class="num">${fmt(x.sq)}</td><td class="num">${fmt(x.sa)}</td><td class="num">${pct(x.sm)}</td><td class="num"><b>${fmt(x.q)}</b></td><td class="num">${fmt(x.a)}</td><td class="num">${pct(x.am)}</td><td class="num">${x.avg.toFixed(1)}</td><td class="num">${cov(x.cov)}</td><td><div class="rrc"><div class="mini"><i style="width:${Math.min(100,(x.st||0)*100)}%;background:#10B981"></i></div><span class="num">${pct(x.st)}</span></div></td><td>${chip(x.sq,x.q)}</td></tr>`).join('')}</tbody>
   <tfoot><tr><td class="stk">TOTAL</td><td class="num">${fmt(T.sq)}</td><td class="num">${fmt(T.sa)}</td><td class="num">100%</td><td class="num">${fmt(T.aq)}</td><td class="num">${fmt(T.aa)}</td><td class="num">100%</td><td class="num">${tAvg.toFixed(1)}</td><td class="num">${cov(tCov)}</td><td class="num">${pct(tSt)}</td><td></td></tr></tfoot></table></div></section>
-  <section class="card"><div class="th"><div><h2>Stock vs Sale Out by SKU</h2><div class="note">${fmt(K.length)} SKU · ทั้งประเทศ (237 สาขา) · <b>คลิกที่ SKU เพื่อดูว่าของอยู่สาขาไหน</b> · ใช้ตัวกรอง Category / Brand ด้านบน (ตัวกรองสาขาไม่มีผลกับตารางนี้) · แสดง ${Math.min(S.skN,K.length)} รายการแรก</div></div>
+  <section class="card"><div class="th"><div><h2>Stock vs Sale Out by SKU</h2><div class="note">${skLoading?'กำลังโหลดข้อมูลรายสาขา… · ':''}${fmt(K.length)} SKU · ${shopF?'ตามตัวกรองสาขาด้านบน ('+esc([F_.zone,F_.area,F_.type,F_.tier&&'Tier '+F_.tier,F_.shop&&SH[F_.shop]&&SH[F_.shop].name].filter(Boolean).join(' · '))+')':'ทั้งประเทศ (237 สาขา)'} · <b>คลิกที่ SKU เพื่อดูว่าของอยู่สาขาไหน</b> · ใช้ตัวกรอง Category / Brand / Zone / AREA / Type Shop / Tier / Shop ด้านบน · แสดง ${Math.min(S.skN,K.length)} รายการแรก</div></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="skq" type="search" placeholder="ค้นหา MAT / ชื่อสินค้า / Brand" value="${esc(S.skQ)}" style="border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-height:38px;width:240px;background:var(--card)"><button class="btn${S.skDeadOnly?' blue':''}" id="skdead">${S.skDeadOnly?'✓ เฉพาะไม่มียอด':'ดูเฉพาะไม่มียอด'}</button></div></div>
   <div class="tw" style="max-height:560px"><table id="sktab"><thead><tr>${kcols.map(([k,l,al],i)=>`<th data-k="${k}" class="${i?'':'stk'}" style="${al?'text-align:left':''}">${l}${ar(S.skSort,k,S.skDir)}</th>`).join('')}</tr></thead>
   <tbody>${K.slice(0,S.skN).map(x=>`<tr data-mat="${x.mat}" style="cursor:pointer" title="คลิกเพื่อดูรายสาขา"><td class="stk num" style="text-align:left"><span style="color:var(--b);text-decoration:underline">${x.mat}</span></td><td style="text-align:left;max-width:360px;overflow:hidden;text-overflow:ellipsis" title="${esc(x.d)}">${esc(x.d)}</td><td style="text-align:left">${esc(cname(x.k))}</td><td style="text-align:left">${esc(x.b)}</td><td class="num"><b>${fmt(x.sq)}</b></td><td class="num">${fmt(x.sv)}</td><td class="num">${fmt(x.sh)}</td><td class="num"><b>${fmt(x.q)}</b></td><td class="num">${fmt(x.a)}</td><td class="num">${cov(x.cov)}</td><td class="num">${pct(x.st)}</td><td>${chip(x.sq,x.q)}</td></tr>`).join('')}</tbody></table></div>
@@ -652,7 +656,7 @@ async function skuDrill(mat){
   $('#mbox').innerHTML='<div class="empty">กำลังโหลดข้อมูลรายสาขา…</div>';$('#modal').classList.add('on');
   try{if(!SKUSHOP)SKUSHOP=await fetch('skushop.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json())}catch(e){$('#mbox').innerHTML='<div class="empty">โหลดข้อมูลรายสาขาไม่สำเร็จ</div><p style="text-align:center"><button class="btn" data-close>ปิด</button></p>';return}
   const F=S.f,ok=s=>s&&(!F.zone||s.zone===F.zone)&&(!F.area||s.area===F.area)&&(!F.type||s.type===F.type)&&(!F.tier||s.tier===F.tier)&&(!F.shop||String(s.code)===F.shop);
-  const all=(SKUSHOP[mat]||[]).map(([c,sq,q,a])=>({s:SH[c],sq,q,a})).filter(r=>ok(r.s));
+  const nat=(SKUSHOP[mat]||[]).map(([c,sq,q,a])=>({s:SH[c],sq,q,a})).filter(r=>r.s);const all=skuDrill.nat?nat:nat.filter(r=>ok(r.s));const natSq=nat.reduce((t,r)=>t+Math.max(0,r.sq),0),natN=nat.filter(r=>r.sq>0).length;
   const mode=skuDrill.mode||'all';
   const L=all.filter(r=>mode==='idle'?r.sq>0&&r.q<=0:mode==='oos'?r.sq<=0&&r.q>0:mode==='sell'?r.q>0:true).sort((a,b)=>b.sq-a.sq||b.q-a.q);
   const A={};for(const r of all){const g=A[r.s.area]||(A[r.s.area]={z:r.s.zone,n:0,sq:0,q:0,idle:0});g.sq+=r.sq;g.q+=r.q;if(r.sq>0)g.n++;if(r.sq>0&&r.q<=0)g.idle++}
@@ -661,7 +665,7 @@ async function skuDrill(mat){
   const st_=r=>r.sq<=0&&r.q>0?'<span class="chip r">ขายแล้ว ของหมด</span>':r.sq>0&&r.q<=0?'<span class="chip y">มีของ ยังไม่ขาย</span>':'<span class="chip g">มีของ ขายได้</span>';
   const scope=[F.zone,F.area,F.type,F.tier&&'Tier '+F.tier,F.shop&&SH[F.shop]&&SH[F.shop].name].filter(Boolean).join(' · ');
   $('#mbox').style.maxWidth='980px';
-  $('#mbox').innerHTML=`<div id="skubox"><div class="th"><div><div class="kl">MAT ${esc(mat)} · ${esc(cname(x.k||''))} · ${esc(x.b||'')}</div><h3 style="margin:2px 0">${esc(x.d||'')}</h3><div class="note">${scope?'ตามตัวกรอง: '+esc(scope)+' · ':''}Stock ณ ไฟล์ล่าสุด · ขาย MTD 1–${D.day}</div></div>
+  $('#mbox').innerHTML=`<div id="skubox"><div class="th"><div><div class="kl">MAT ${esc(mat)} · ${esc(cname(x.k||''))} · ${esc(x.b||'')}</div><h3 style="margin:2px 0">${esc(x.d||'')}</h3><div class="note">${scope&&!skuDrill.nat?'ตามตัวกรอง: '+esc(scope)+' · ':'ทั้งประเทศ · '}Stock ณ ไฟล์ล่าสุด · ขาย MTD 1–${D.day}${scope?` · <a href="#" id="sknat" style="color:var(--b)">${skuDrill.nat?'ดูตามตัวกรอง':'ดูทั้งประเทศ ('+fmt(natSq)+' ชิ้น ใน '+natN+' สาขา)'}</a>`:''}</div></div>
   <div style="display:flex;gap:8px" data-html2canvas-ignore><button class="btn blue" id="skx">Export Excel</button><button class="ib sm" id="skshot" aria-label="บันทึกภาพ">${CAM}</button><button class="btn" data-close>ปิด</button></div></div>
   <section class="kpis" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:12px">
   <div class="card kpi" style="--c:#475569"><div class="kl">STOCK รวม</div><div class="kv num">${fmt(tsq)}</div><div class="ks">อยู่ใน ${nS} สาขา</div></div>
@@ -672,6 +676,7 @@ async function skuDrill(mat){
   <div class="th" style="margin-bottom:6px"><p class="ct" style="margin:0">รายสาขา (${L.length})</p><div class="seg" id="skmode" data-html2canvas-ignore>${[['all','ทั้งหมด'],['idle','มีของ ยังไม่ขาย'],['oos','ขายแล้ว ของหมด'],['sell','ขายได้']].map(([k,l])=>`<button data-m="${k}" class="${mode===k?'on':''}">${l}</button>`).join('')}</div></div>
   <div class="tw" style="max-height:380px"><table><thead><tr><th class="stk" style="text-align:left">SHOP</th><th style="text-align:left">AREA</th><th style="text-align:left">TYPE</th><th>STOCK</th><th>ขาย MTD</th><th>NET (฿)</th><th style="text-align:left">สถานะ</th></tr></thead>
   <tbody>${L.length?L.map(r=>`<tr><td class="stk" style="text-align:left">${esc(r.s.name)}</td><td style="text-align:left">${esc(r.s.area)}</td><td style="text-align:left">${esc(r.s.type)}</td><td class="num"><b>${fmt(r.sq)}</b></td><td class="num">${fmt(r.q)}</td><td class="num">${fmt(r.a)}</td><td style="text-align:left">${st_(r)}</td></tr>`).join(''):'<tr><td colspan="7" class="empty">ไม่มีสาขาในกลุ่มนี้</td></tr>'}</tbody></table></div></div>`;
+  {const n=$('#sknat');if(n)n.onclick=e=>{e.preventDefault();skuDrill.nat=!skuDrill.nat;skuDrill(mat)}}
   $('#skmode').onclick=e=>{const b=e.target.closest('button');if(b){skuDrill.mode=b.dataset.m;skuDrill(mat)}};
   $('#skshot').onclick=()=>shot($('#skubox'));
   $('#skx').onclick=async()=>{const rows=[['MAT','Description','Shop Code','Shop','Region','Area','Type','Stock','Sold MTD','Net MTD','Status'],...all.sort((a,b)=>b.sq-a.sq).map(r=>[mat,x.d||'',r.s.code,r.s.name,r.s.zone,r.s.area,r.s.type,r.sq,r.q,r.a,r.sq<=0&&r.q>0?'ขายแล้ว ของหมด':r.sq>0&&r.q<=0?'มีของ ยังไม่ขาย':'มีของ ขายได้'])];
@@ -680,7 +685,7 @@ async function skuDrill(mat){
 function bindStock(){
   const l=$('#stlv');if(!l)return;l.onclick=e=>{const b=e.target.closest('button');if(b){S.stLv=b.dataset.l;S.stSort='sa';S.stDir=-1;render()}};
   $('#sttab thead').onclick=e=>{const h=e.target.closest('[data-k]');if(!h)return;const k=h.dataset.k==='stat'?'cov':h.dataset.k;S.stDir=S.stSort===k?-S.stDir:(k==='n'?1:-1);S.stSort=k;render()};
-  $('#sktab tbody').onclick=e=>{const r=e.target.closest('[data-mat]');if(r){skuDrill.mode='all';skuDrill(r.dataset.mat)}};
+  $('#sktab tbody').onclick=e=>{const r=e.target.closest('[data-mat]');if(r){skuDrill.mode='all';skuDrill.nat=false;skuDrill(r.dataset.mat)}};
   $('#sktab thead').onclick=e=>{const h=e.target.closest('[data-k]');if(!h)return;const k=h.dataset.k==='stat'?'cov':h.dataset.k;S.skDir=S.skSort===k?-S.skDir:(['mat','d','k','b'].includes(k)?1:-1);S.skSort=k;render()};
   let tm;$('#skq').oninput=e=>{clearTimeout(tm);tm=setTimeout(()=>{S.skQ=e.target.value;S.skN=100;render();const i=$('#skq');i.focus();i.setSelectionRange(i.value.length,i.value.length)},300)};
   $('#skdead').onclick=()=>{S.skSort='sv';S.skDir=-1;S.skQ='';S.skN=100;S.skDeadOnly=!S.skDeadOnly;render()};
