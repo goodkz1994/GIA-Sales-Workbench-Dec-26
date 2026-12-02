@@ -510,14 +510,14 @@ function vAp5(){
   const ok=s=>(!F.zone||s.zone===F.zone)&&(!F.area||s.area===F.area)&&(!F.type||s.type===F.type)&&(!F.tier||s.tier===F.tier)&&(!F.shop||String(s.code)===F.shop);
   const shops=Object.values(SH).filter(ok);const set=new Set(shops.map(s=>s.code));
   const APc=group(ROWS.filter(r=>r.k==='G|AIRPODS'&&set.has(r.shop)),r=>r.shop);
-  const L=shops.map(s=>{const v=A.shops[s.code]||[0,0,0,0,0],c=APc[s.code]||{aq:0,aa:0,tq:0,ta:0};const tg=(A.tgt[s.code]||[0,0]);return{s,q:v[0],a:v[1],dc:v[2],sq:v[3],sv:v[4],cq:c.aq,ca:c.aa,ct:c.tq,t:tg[0],pp:tg[1]}});
+  const L=shops.map(s=>{const v=A.shops[s.code]||[0,0,0,0,0],c=APc[s.code]||{aq:0,aa:0,tq:0,ta:0};const tg=(A.tgt[s.code]||[0,0]);return{s,q:v[0],a:v[1],dc:v[2],sq:v[3],sv:v[4],cq:c.aq,ca:c.aa,ct:c.tq,t:tg[0],pp:tg[1],m:A.mtd?(A.mtd[s.code]||0):v[0]}});
   const sum=f=>L.reduce((t,x)=>t+x[f],0);
-  const q=sum('q'),a=sum('a'),dc=sum('dc'),sq=sum('sq'),sv=sum('sv'),cq=sum('cq'),ca=sum('ca'),tt=sum('t'),PG=D.PH.G,ttd=tt*PG,rrT=ttd?q/ttd:NaN;
+  const q=sum('q'),a=sum('a'),dc=sum('dc'),sq=sum('sq'),sv=sum('sv'),cq=sum('cq'),ca=sum('ca'),tt=sum('t'),PG=D.PH.G,ttd=tt*PG,rrT=ttd?sum('m')/ttd:NaN;
   const withS=L.filter(x=>x.sq>0).length,sell=L.filter(x=>x.q>0).length,oos=L.filter(x=>x.sq<=0);
   const mtdQ=L.reduce((t,x)=>t+(A.mtd?(A.mtd[x.s.code]||0):x.q),0);const cover=mtdQ?sq/(mtdQ/D.day):Infinity;
   const LV={zone:['REGION',x=>x.s.zone],area:['AREA',x=>x.s.area],type:['TYPE SHOP',x=>x.s.type],shop:['SHOP NAME',x=>x.s.code]};
   const[lvName,lvKey]=LV[S.apLv];
-  const D3=Object.entries(L.reduce((o,x)=>{const k=lvKey(x);const g=o[k]||(o[k]={n:0,ws:0,q:0,a:0,sq:0,cq:0,t:0,pp:0});g.n++;g.ws+=x.sq>0;g.q+=x.q;g.a+=x.a;g.sq+=x.sq;g.cq+=x.cq;g.t+=x.t;g.pp+=x.pp;return o},{})).map(([k,g])=>{g.k=k;g.nm=S.apLv==='shop'?SH[k].name:k;g.sub=S.apLv==='shop'?SH[k].area:'';g.ttd=g.t*PG;g.rr=g.ttd?g.q/g.ttd:NaN;g.ach=g.t?g.q/g.t:NaN;g.cov=g.q?g.sq/(g.q/D.day):Infinity;return g});
+  const D3=Object.entries(L.reduce((o,x)=>{const k=lvKey(x);const g=o[k]||(o[k]={n:0,ws:0,q:0,a:0,sq:0,cq:0,t:0,pp:0});g.n++;g.ws+=x.sq>0;g.q+=x.q;g.m=(g.m||0)+x.m;g.a+=x.a;g.sq+=x.sq;g.cq+=x.cq;g.t+=x.t;g.pp+=x.pp;return o},{})).map(([k,g])=>{g.k=k;g.nm=S.apLv==='shop'?SH[k].name:k;g.sub=S.apLv==='shop'?SH[k].area:'';g.ttd=g.t*PG;g.rr=g.ttd?g.m/g.ttd:NaN;g.ach=g.t?g.q/g.t:NaN;g.cov=g.q?g.sq/(g.q/D.day):Infinity;return g});
   [...D3].filter(g=>g.t>0).sort((x,y)=>y.rr-x.rr||y.q-x.q).forEach((g,i)=>g.rk=i+1);
   const ak=S.apSort||'t',ad=S.apDir||-1;D3.sort((x,y)=>{const a=x[ak],b=y[ak];if(typeof a==='string')return ad*a.localeCompare(b);return ad*((isFinite(a)?a:1e18)-(isFinite(b)?b:1e18))});
   const nR=D3.filter(g=>g.rk).length;AP5T={lvName,rows:D3};
@@ -548,7 +548,7 @@ function vAp5(){
   return (A.allModels?heroA:heroB)+`
   <section class="kpis k5">
   <div class="card kpi" style="--c:#F97316"><div class="kl">ACTUAL / TARGET</div><div class="kv num">${fmt(q)} <span style="font-size:.55em;color:var(--mut)">/ ${fmt(tt)} ชิ้น</span></div><div class="ks num">฿${fmt(a)} · MTD ${fmt(A.mtd?Object.entries(A.mtd).filter(([c])=>set.has(+c)).reduce((t,[,v])=>t+v,0):q)} · %ACH เดือน ${pct((A.mtd?Object.entries(A.mtd).filter(([c])=>set.has(+c)).reduce((t,[,v])=>t+v,0):q)/tt)}</div></div>
-  <div class="card kpi" style="--c:#EF4444"><div class="kl">%RUNRATE</div><div class="kv num ${isFinite(rrT)?st(rrT):''}">${pct(rrT)}</div><div class="ks">เป้าสะสม ${ttd.toFixed(1)} ชิ้น (W1 · Phasing Gadget ${pct(PG)})</div></div>
+  <div class="card kpi" style="--c:#EF4444"><div class="kl">%RUNRATE</div><div class="kv num ${isFinite(rrT)?st(rrT):''}">${pct(rrT)}</div><div class="ks">Actual เดือน <span class="num">${fmt(sum('m'))}</span> ÷ เป้าสะสม ${ttd.toFixed(1)} ชิ้น (W${weekOf(D.day)+1} · Phasing Gadget ${pct(PG)})</div></div>
   <div class="card kpi" style="--c:#3B82F6"><div class="kl">ส่วนลดเฉลี่ย</div><div class="kv num">${pct(dc/(a+dc))}</div><div class="ks num">฿${fmt(dc)} · เฉลี่ย ฿${q?fmt(a/q):'–'}/ชิ้น</div></div>
   <div class="card kpi" style="--c:#475569"><div class="kl">STOCK ที่สาขา</div><div class="kv num">${fmt(sq)} ชิ้น</div><div class="ks num">฿${fmt(sv)} · Cover ${isFinite(cover)?cover.toFixed(0)+' วัน':'–'}</div></div>
   </section>
