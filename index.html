@@ -205,6 +205,10 @@ textarea{width:100%;min-height:300px;border:1px solid var(--line);border-radius:
 .tvt{width:100%;border-collapse:collapse;font-size:13.5px}.tvt th{background:#F1F5F9;color:#334155;font-weight:700;text-align:right;padding:8px 12px;position:sticky;top:0;z-index:1}.tvt th:first-child,.tvt td:first-child{text-align:left;width:36px}
 .tvt td{padding:7px 12px;border-top:1px solid var(--line);text-align:right}.tvt td.tn{text-align:left}.tvt .b{font-weight:700}.tvt .mut{color:var(--mut)}.tvt tfoot td{font-weight:700;background:#F8FAFC;position:sticky;bottom:0;border-top:2px solid #CBD5E1}
 .tvt tbody tr:hover{background:#F8FAFC}[data-theme=dark] .tvt th,[data-theme=dark] .tvt tfoot td{background:#1E293B;color:#E2E8F0}[data-theme=dark] .tvt tbody tr:hover{background:#1E293B}
+.tvt tr.top td{background:#F0FDF4}.tvt tr.bot td{background:#FEF2F2}.tvk{display:inline-grid;place-items:center;min-width:24px;height:24px;border-radius:7px;font-weight:700;font-size:12.5px;border:1.5px solid}
+.tvk.top{background:#D1FAE5;border-color:#10B981;color:#047857}.tvk.bot{background:#FEE2E2;border-color:#F87171;color:#B91C1C}
+.tvt-tag{font-size:10.5px;font-weight:700;padding:1px 6px;border-radius:5px;margin-left:6px;vertical-align:1px}.tvt-tag.top{background:#10B981;color:#fff}.tvt-tag.bot{background:#EF4444;color:#fff}
+[data-theme=dark] .tvt tr.top td{background:#0F2A1F}[data-theme=dark] .tvt tr.bot td{background:#2A1215}
 </style>
 </head>
 <body>
@@ -461,9 +465,10 @@ function tvaTable(rs){
   const T=met(group(rs,()=>1)[1]||{});
   const rc=v=>!isFinite(v)?'':v>=1?'g':v>=.8?'y':'r';
   const ch=v=>isFinite(v)?`<span class="${v>=0?'g':'r'}">${v>=0?'▲':'▼'} ${pct(Math.abs(v))}</span>`:'<span class="mut">–</span>';
-  const row=(i,x)=>`<tr><td class="num mut">${i}</td><td class="tn">${esc(x.n)}</td><td class="num">${km(x.m.tgt)}</td><td class="num">${km(x.m.act)}</td><td class="num">${pct(x.m.ach)}</td><td class="num">${km(x.m.rrv)}</td><td class="num b ${rc(x.m.rr)}">${pct(x.m.rr)}</td><td class="num">${ch(x.m.mom)}</td><td class="num">${ch(x.m.wow)}</td></tr>`;
+  const nR=L.filter(x=>isFinite(x.m.rr)).length;const tier=i=>!isFinite(L[i-1].m.rr)?'':i<=3?'top':i>nR-3?'bot':'';
+  const row=(i,x)=>`<tr class="${tier(i)}"><td class="num">${tier(i)?`<span class="tvk ${tier(i)}">${i}</span>`:`<span class="mut">${i}</span>`}</td><td class="tn">${esc(x.n)}${tier(i)==='top'?' <span class="tvt-tag top">TOP '+i+'</span>':tier(i)==='bot'?' <span class="tvt-tag bot">BOTTOM</span>':''}</td><td class="num">${km(x.m.tgt)}</td><td class="num">${km(x.m.act)}</td><td class="num">${pct(x.m.ach)}</td><td class="num">${km(x.m.rrv)}</td><td class="num b ${rc(x.m.rr)}">${pct(x.m.rr)}</td><td class="num">${ch(x.m.mom)}</td><td class="num">${ch(x.m.wow)}</td></tr>`;
   const lab={area:'Area',shop:'Shop'}[lv];const unit=S.m==='a'?'Net':'Qty';
-  return `<section class="card" id="tva"><div class="th" style="margin-bottom:8px"><div><h2>Target vs Actual · ราย ${lab} <span class="note">— ${S.grp==='ALL'?'ทุก Category':GRP[S.grp]} · เรียงตาม %RR (${unit})</span></h2><div class="note">%RR = Actual ÷ เป้าสะสม · Run rate = %RR × Target · %MoM = Run rate เทียบยอดเดือนก่อนทั้งเดือน · %WoW = วันนี้เทียบวันเดียวกันสัปดาห์ก่อน ณ เวลาเดียวกัน · ตามตัวกรองด้านบน · สลับ Net/Qty ได้จากปุ่มด้านบน</div></div>
+  return `<section class="card" id="tva"><div class="th" style="margin-bottom:8px"><div><h2>Target vs Actual · ราย ${lab} <span class="note">— ${S.grp==='ALL'?'ทุก Category':GRP[S.grp]} · เรียงตาม %RR (${unit}) · <span style="color:#047857">■ Top 3</span> · <span style="color:#B91C1C">■ Bottom 3</span></span></h2><div class="note">%RR = Actual ÷ เป้าสะสม · Run rate = %RR × Target · %MoM = Run rate เทียบยอดเดือนก่อนทั้งเดือน · %WoW = วันนี้เทียบวันเดียวกันสัปดาห์ก่อน ณ เวลาเดียวกัน · ตามตัวกรองด้านบน · สลับ Net/Qty ได้จากปุ่มด้านบน</div></div>
   <div style="display:flex;gap:8px;align-items:center"><div class="seg" id="tvlv">${[['area','Area'],['shop','Shop']].map(([k,l])=>`<button data-l="${k}" class="${lv===k?'on':''}">${l}</button>`).join('')}</div><button class="ib sm" data-shot="tva" data-html2canvas-ignore aria-label="บันทึกภาพส่วนนี้">${CAM}</button></div></div>
   <div class="tw tvw"${lv==='shop'?' style="max-height:620px"':''}><table class="tvt"><thead><tr><th>#</th><th style="text-align:left">${lab}</th><th>Target</th><th>Actual</th><th>%Ach</th><th>Run rate</th><th>%RR</th><th>%MoM</th><th>%WoW</th></tr></thead>
   <tbody>${L.map((x,i)=>row(i+1,x)).join('')}</tbody>
