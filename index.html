@@ -175,6 +175,14 @@ textarea{width:100%;min-height:300px;border:1px solid var(--line);border-radius:
 :root[data-theme=dark] .aphero::before{background:radial-gradient(circle,#ffffff2a 0%,#fff0 62%)}
 :root[data-theme=dark] .aphero .glow{background:radial-gradient(circle,#ffffff55 0%,#fff0 68%)}
 @media(max-width:760px){.aphero{grid-template-columns:minmax(0,1fr);padding:18px}.aphero .hr{height:170px;order:-1}.aphero img{height:150px}.aphero::after{display:none}}
+.aphero.awhero{background:linear-gradient(115deg,#F5F7FF 0%,#E0E7FF 50%,#C7D2FE 100%);border-color:#C7D2FE}
+.awhero .hk span{color:#4338CA;border-color:#C7D2FE}.awhero .hk span:last-child{background:#4338CA;border-color:#4338CA;color:#fff}
+.awhero .hp1,.awhero .hp2{border-color:#C7D2FE;box-shadow:0 4px 14px #4338ca14}.awhero .hp small{color:#4338CA}.awhero .hm{color:#4B5280}
+.awhero .tag{background:#4338CA;box-shadow:0 8px 18px #4338ca55}
+.wsvg{position:relative;height:220px;width:auto;filter:drop-shadow(0 18px 22px #3730a340)}
+:root[data-theme=dark] .aphero.awhero{background:linear-gradient(115deg,#111633 0%,#1E2160 55%,#312E81 100%);border-color:#3730A3}
+:root[data-theme=dark] .awhero .hm{color:#C7D2FE}:root[data-theme=dark] .awhero .hp small{color:#A5B4FC}:root[data-theme=dark] .awhero .hp1,:root[data-theme=dark] .awhero .hp2{border-color:#4338CA}
+@media(max-width:760px){.wsvg{height:160px}}
 .load{padding:60px;text-align:center;color:var(--mut)}
 @media(max-width:1200px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.charts{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:minmax(0,1fr)}.tabs{order:3;flex-basis:100%;justify-content:flex-start}.fbar select{max-width:150px}}
@@ -226,11 +234,13 @@ staff:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.
 focus:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/>',
 att:'<path d="M9 15l6-6"/><path d="M10 6l1-1a5 5 0 0 1 7 7l-1 1M14 18l-1 1a5 5 0 0 1-7-7l1-1"/>',
 promo:'<path d="M3 11l9-8h8v8l-9 9z"/><circle cx="16" cy="7" r="1.5"/>',
+aw:'<rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9 6V2h6v4M9 18v4h6v-4M12 10v2l1.5 1"/>',
 apa:'<rect x="3" y="10" width="8" height="9" rx="3"/><rect x="13" y="10" width="8" height="9" rx="3"/><path d="M5 10V8a2 2 0 0 1 4 0v2M15 10V8a2 2 0 0 1 4 0v2"/>',
 ap5:'<rect x="6" y="9" width="12" height="11" rx="4"/><path d="M9 9V7a3 3 0 0 1 6 0v2M12 13v2"/>',
 brand:'<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>'};
-const TABS=[['overview','Overview Area'],['cat','Summary By Category'],['brand','By Brand'],['ap5','AirPods 5 (WC)'],['apa','AirPods ทุก Model']];
-const AK=()=>S.tab==='apa'?'apa':'ap';
+const TABS=[['overview','Overview Area'],['cat','Summary By Category'],['brand','By Brand'],['ap5','AirPods 5 (WC)'],['apa','AirPods ทุก Model'],['aw','Apple Watch']];
+const AK=()=>({apa:'apa',aw:'aw'})[S.tab]||'ap';
+const isFam=()=>['ap5','apa','aw'].includes(S.tab);
 const GRP={ALL:'ALL GIA',G:'G · GADGET',I:'I · IOT',A:'A · ACCESSORIES'};
 const FOCUS=['G|WEARABLE','G|AIRPODS','G|BUDS','A|FILM','A|POWERBANK','A|CHARGER'];
 const S={apLv:'area',tab:'overview',grp:'ALL',m:'a',view:'area',f:{zone:'',area:'',type:'',shop:'',tier:'',cat:'',brand:'',status:''},sort:{k:'a.act',d:-1},rsort:-1};
@@ -264,7 +274,8 @@ function init(d){
   });
   const dt=new Date(d.asof+'T00:00:00');
   $('#asof').textContent=`อัปเดต ${dt.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})} · Day ${d.day}/${d.days}`;
-  Object.assign(D.ap,{label:'AirPods 5 (WC)',stk:'AP5 WC'});if(D.apa)Object.assign(D.apa,{label:'AirPods ทุก Model',stk:'AirPods',allModels:1,mat:'',desc:''});
+  Object.assign(D.ap,{label:'AirPods 5 (WC)',stk:'AP5 WC'});if(D.apa)Object.assign(D.apa,{label:'AirPods ทุก Model',stk:'AirPods',allModels:1,mat:'',desc:'',emoji:'🎧',hnote:'หมวด AIRPODS ทั้งหมด · Target เดือน = Target Top Down GIA ของหมวด AIRPODS',promo:'โปร AirPods 5 ฿4,990 (ปกติ ฿5,490) 1–7 ธ.ค. 2026'});
+  if(D.aw)Object.assign(D.aw,{label:'Apple Watch ทุก Model',stk:'Apple Watch',allModels:1,mat:'',desc:'',emoji:'⌚',img:'watch',hnote:'หมวด WEARABLE · แบรนด์ APPLE ทั้งหมด · Target เดือน = Target Top Down GIA ของ WEARABLE กลุ่ม APPLE',promo:''});
   buildChrome();render();
 }
 
@@ -327,9 +338,9 @@ const weekOf=day=>D.weeks.findIndex(([a,b])=>day>=a&&day<=b);
 
 /* ---------- render ---------- */
 function render(){syncChrome();const rs=filtered();const v=$('#view-out');
-  if(!rs.length&&S.tab!=='ap5'&&S.tab!=='apa'){v.innerHTML='<div class="card empty">ไม่มีข้อมูลตามตัวกรองนี้ — ลองกด Clear Filters</div>';return}
+  if(!rs.length&&!isFam()){v.innerHTML='<div class="card empty">ไม่มีข้อมูลตามตัวกรองนี้ — ลองกด Clear Filters</div>';return}
   {const T=group(rs,()=>1)[1];PHNOW=T&&T.ta?T.pa/T.ta:0}
-  const fn={ap5:vAp5,apa:vAp5,overview:vOverview,cat:vCat,brand:vBrand,rank:vRank,daily:vDaily,staff:vStaff,focus:vFocus,att:vAtt,promo:vPromo}[S.tab];
+  const fn={ap5:vAp5,apa:vAp5,aw:vAp5,overview:vOverview,cat:vCat,brand:vBrand,rank:vRank,daily:vDaily,staff:vStaff,focus:vFocus,att:vAtt,promo:vPromo}[S.tab];
   v.innerHTML=fn(rs);addShots();bindTable();if(S.tab==='daily')drawTrend(rs);
 }
 function kpis(rs){
@@ -514,12 +525,12 @@ function vAp5(){
   const sn=n=>n.replace(/^True Shop /i,'');const tbl=(rows,cols)=>`<div class="tw" style="max-height:380px"><table><thead><tr>${cols.map((c,i)=>`<th${i?'':' class="stk"'} style="${i?'':'text-align:left'}">${c[0]}</th>`).join('')}</tr></thead><tbody>${rows.length?rows.map(r=>`<tr>${cols.map((c,i)=>`<td${i?' class="num"':' class="stk"'}>${c[1](r)}</td>`).join('')}</tr>`).join(''):`<tr><td colspan="${cols.length}" class="empty">ไม่มีรายการ</td></tr>`}</tbody></table></div>`;
   const pd=D.day,pl=Math.max(0,7-pd+1);
   const tm=A.models.map((m,i)=>[m,L.reduce((t,x)=>t+((A.fam[x.s.code]||[])[i]||0),0)]);
-  const heroA=`<section class="card aphero"><div class="hl"><div class="hk"><span>GADGET</span><span>APPLE</span><span>ALL MODEL</span></div>
-  <h2>Gadget Apple : <b>AirPods ทุก Model</b></h2>
-  <div class="hm">หมวด AIRPODS ทั้งหมด · Target เดือน = Target Top Down GIA ของหมวด AIRPODS (${fmt(A.target||0)} ชิ้น · ฿${fmt(Object.values(A.tgtnet||{}).reduce((a,b)=>a+b,0))})</div>
+  const heroA=`<section class="card aphero${A.img==='watch'?' awhero':''}"><div class="hl"><div class="hk"><span>GADGET</span><span>APPLE</span><span>ALL MODEL</span></div>
+  <h2>Gadget Apple : <b>${esc(A.label)}</b></h2>
+  <div class="hm">${esc(A.hnote||'')} (${fmt(A.target||0)} ชิ้น · ฿${fmt(Object.values(A.tgtnet||{}).reduce((a,b)=>a+b,0))})</div>
   <div class="hp">${tm.map(([m,v])=>`<div class="hp2"><small>${esc(m)}</small><b class="num">${fmt(v)} ชิ้น</b><span>วันนี้</span></div>`).join('')}</div>
-  <div class="hm" style="margin-top:10px">ตัวกรอง Zone / AREA / Type Shop / Shop / Tier ใช้กับหน้านี้ · โปร AirPods 5 ฿4,990 (ปกติ ฿5,490) 1–7 ธ.ค. 2026</div>
-  </div><div class="hr"><div class="glow"></div><img src="airpods5.png" alt="AirPods" width="360" height="346"><div class="tag"><small>วันนี้รวม</small>${fmt(tm.reduce((a,b)=>a+b[1],0))} ชิ้น</div></div></section>`;
+  <div class="hm" style="margin-top:10px">ตัวกรอง Zone / AREA / Type Shop / Shop / Tier ใช้กับหน้านี้${A.promo?' · '+esc(A.promo):''}</div>
+  </div><div class="hr"><div class="glow"></div>${A.img==='watch'?WATCH:'<img src="airpods5.png" alt="AirPods" width="360" height="346">'}<div class="tag"><small>วันนี้รวม</small>${fmt(tm.reduce((a,b)=>a+b[1],0))} ชิ้น</div></div></section>`;
   const heroB=`<section class="card aphero"><div class="hl">
   <div class="hk"><span>GADGET</span><span>APPLE</span><span>NPI</span></div>
   <h2>Gadget Apple : <b>AirPods 5 (WC)</b></h2>
@@ -527,7 +538,7 @@ function vAp5(){
   <div class="hp"><div class="hp1"><small>โปรโมชันพิเศษ · สุขสันต์วันพ่อ</small><div><b class="num">฿4,990</b><s class="num">฿5,490</s><em>ลด ฿500</em></div></div><div class="hp2"><small>ระยะเวลาโปร</small><b>1–7 ธ.ค. 2026</b><span>${pd<=7?`เหลืออีก ${pl} วัน`:'จบโปรแล้ว'}</span></div></div>
   <div class="hm" style="margin-top:10px">Target 600 Unit กระจายตาม Portion% ของ Target Bottom Up · ตัวกรอง Zone / AREA / Type Shop / Shop / Tier ใช้กับหน้านี้</div>
   </div><div class="hr"><div class="glow"></div><img src="airpods5.png" alt="AirPods 5 พร้อมเคสชาร์จไร้สาย" width="360" height="346"><div class="tag"><small>ราคาพิเศษ</small>4,990.-</div></div></section>`;
-  return (AK()==='apa'?heroA:heroB)+`
+  return (A.allModels?heroA:heroB)+`
   <section class="kpis k5">
   <div class="card kpi" style="--c:#F97316"><div class="kl">ACTUAL / TARGET</div><div class="kv num">${fmt(q)} <span style="font-size:.55em;color:var(--mut)">/ ${fmt(tt)} ชิ้น</span></div><div class="ks num">฿${fmt(a)} · MTD ${fmt(A.mtd?Object.entries(A.mtd).filter(([c])=>set.has(+c)).reduce((t,[,v])=>t+v,0):q)} · %ACH เดือน ${pct((A.mtd?Object.entries(A.mtd).filter(([c])=>set.has(+c)).reduce((t,[,v])=>t+v,0):q)/tt)}</div></div>
   <div class="card kpi" style="--c:#EF4444"><div class="kl">%RUNRATE</div><div class="kv num ${isFinite(rrT)?st(rrT):''}">${pct(rrT)}</div><div class="ks">เป้าสะสม ${ttd.toFixed(1)} ชิ้น (W1 · Phasing Gadget ${pct(PG)})</div></div>
@@ -564,6 +575,21 @@ function weekTable(rs){
   ${rows.map(r=>{const rr=r.ttd?r.act/r.ttd:NaN;return `<tr${r.i===cur?' style="font-weight:700"':''}><td class="stk">Week ${r.i+1}</td><td class="num">${r.a}–${r.b} Dec</td><td class="num">${r.b-r.a+1}</td>${gs.map(g=>`<td class="num">${pct(D.phase[g][r.i],0)}</td>`).join('')}<td class="num">${fmt(r.t)}</td><td class="num">${pct(r.t/T)}</td><td class="num">${r.done?fmt(r.ttd):'–'}</td><td class="num">${r.i<=cur?fmt(r.act):'–'}</td><td class="num">${r.i<=cur?pct(r.act/r.t):'–'}</td><td class="num ${isFinite(rr)?st(rr):''}">${isFinite(rr)?pct(rr):'–'}</td><td style="text-align:left">${r.i<cur?'จบแล้ว':r.i===cur?`กำลังวิ่ง (Day ${D.day-r.a+1}/${r.b-r.a+1})`:'ยังไม่เริ่ม'}</td></tr>`}).join('')}</tbody>
   <tfoot><tr><td class="stk">TOTAL</td><td></td><td class="num">31</td>${gs.map(()=>'<td class="num">100%</td>').join('')}<td class="num">${fmt(T)}</td><td class="num">100%</td><td class="num">${fmt(rows.reduce((s,r)=>s+r.ttd,0))}</td><td class="num">${fmt(rows.reduce((s,r)=>s+(r.i<=cur?r.act:0),0))}</td><td class="num">${pct(rows.reduce((s,r)=>s+(r.i<=cur?r.act:0),0)/T)}</td><td></td><td></td></tr></tfoot></table></div></section>`;
 }
+const WATCH=`<svg class="wsvg" viewBox="0 0 220 300" role="img" aria-label="สมาร์ทวอทช์">
+<defs><linearGradient id="wb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C7D2FE"/><stop offset="1" stop-color="#818CF8"/></linearGradient>
+<linearGradient id="wc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#E5E7EB"/><stop offset=".5" stop-color="#9CA3AF"/><stop offset="1" stop-color="#4B5563"/></linearGradient>
+<radialGradient id="ws" cx=".3" cy=".25" r=".9"><stop offset="0" stop-color="#1F2937"/><stop offset="1" stop-color="#030712"/></radialGradient></defs>
+<rect x="62" y="0" width="96" height="78" rx="16" fill="url(#wb)"/><rect x="62" y="222" width="96" height="78" rx="16" fill="url(#wb)"/>
+<g fill="#ffffff55"><rect x="104" y="12" width="12" height="4" rx="2"/><rect x="104" y="24" width="12" height="4" rx="2"/><rect x="104" y="272" width="12" height="4" rx="2"/><rect x="104" y="284" width="12" height="4" rx="2"/></g>
+<rect x="34" y="58" width="152" height="184" rx="44" fill="url(#wc)"/>
+<rect x="186" y="112" width="12" height="34" rx="5" fill="#9CA3AF"/><rect x="186" y="158" width="8" height="26" rx="4" fill="#6B7280"/>
+<rect x="44" y="68" width="132" height="164" rx="36" fill="url(#ws)"/>
+<g fill="none" stroke-linecap="round" stroke-width="10" transform="translate(110 150)">
+<circle r="46" stroke="#3f0d1a"/><circle r="46" stroke="#F43F5E" stroke-dasharray="210 290" transform="rotate(-90)"/>
+<circle r="33" stroke="#14321f"/><circle r="33" stroke="#22C55E" stroke-dasharray="150 210" transform="rotate(-90)"/>
+<circle r="20" stroke="#0c2a33"/><circle r="20" stroke="#22D3EE" stroke-dasharray="100 130" transform="rotate(-90)"/></g>
+<text x="110" y="92" text-anchor="middle" font-size="13" font-weight="700" fill="#E5E7EB" font-family="Sarabun,sans-serif">10:09</text>
+<path d="M60 76 Q80 66 110 66" stroke="#ffffff22" stroke-width="6" fill="none" stroke-linecap="round"/></svg>`;
 let AP5T=null;
 let trendRO;
 function drawTrend(rs){
@@ -669,7 +695,7 @@ async function exportAp5(){
   const R=AP5T,mn=R.mn;const head=['Rank',R.lvName,...(R.lv==='shop'?['Area']:[]),'Shops','No Sale','Target Month','Target W1','%ACH Month','Target Day','Actual','%ACH Day','GAP','Stock '+D[AK()].stk,...(D[AK()].allModels?[...mn.map(m=>m+' Actual'),...mn.map(m=>'Stock '+m)]:[])];
   const p1=v=>isFinite(v)?+(v*100).toFixed(1):'';
   const rows=[head,...R.rows.map(g=>[g.rk||'',R.name(g),...(R.lv==='shop'?[SH[g.k].area]:[]),g.n,g.ns,g.t,+(g.t*D.phase.G[0]).toFixed(2),g.t?p1(g.q/g.t):'',+g.td.toFixed(2),g.q,p1(g.achD),+g.gap.toFixed(2),g.st,...(D[AK()].allModels?[...g.m.slice(0,6),...g.stk.slice(0,6)]:[])])];
-  const fn=`${AK()==='apa'?'AirPods_All':'AirPods5_WC'}_by_${R.lv}_${D.asof}`;
+  const fn=`${({apa:'AirPods_All',aw:'Apple_Watch_All'})[AK()]||'AirPods5_WC'}_by_${R.lv}_${D.asof}`;
   try{await loadLib('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),R.lvName.slice(0,30));await save(fn+'.xlsx',new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})]))}
   catch(e){await save(fn+'.csv','﻿'+rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n'))}
 }
@@ -721,7 +747,7 @@ function ap5Line(){
   const dt=new Date(D.asof+'T00:00:00').toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short'}).replace(',','');
   const scope=[F.zone,F.area,F.type,F.tier&&'Tier '+F.tier,F.shop&&SH[F.shop].name].filter(Boolean).join(' · ');
   const line=g=>`${g.k}: ${fmt(g.q)} / ${f1(g.td)} = ${pct(g.a)}`;
-  return `🎧 ${A.label} Sale Challenge — ${dt}
+  return `${A.emoji||'🎧'} ${A.label} Sale Challenge — ${dt}
 Data as of ${A.lastbill}${scope?`\nขอบเขต: ${scope}`:''}
 
 🎯 Target Day ${f1(T.td)} · Actual ${fmt(T.q)} (฿${fmt(net)})
@@ -743,8 +769,8 @@ No Sale: ${T.ns} / ${T.n} สาขา (${pct(T.ns/T.n,0)})
 Stock ${A.stk}: ${fmt(sq)} ชิ้น${A.allModels?`\n\n📦 By Model (วันนี้)\n${A.models.map((m,i)=>`${m}: ${L.reduce((t,x)=>t+((A.fam[x.s.code]||[])[i]||0),0)}`).join('\n')}`:''}`;
 }
 function showLine(){
-  $('#mbox').innerHTML=`<div class="th"><h3>สรุปสำหรับ LINE${S.tab==='ap5'||S.tab==='apa'?' · '+D[AK()].label:''}</h3><div style="display:flex;gap:8px"><button class="btn blue" id="cpy">คัดลอก</button><button class="btn" data-close>ปิด</button></div></div><textarea id="ltxt"></textarea><p class="note">ข้อความอัปเดตตามตัวกรองที่เลือกอยู่ · แก้ไขก่อนคัดลอกได้</p>`;
-  $('#ltxt').value=S.tab==='ap5'||S.tab==='apa'?ap5Line():lineText();$('#modal').classList.add('on');
+  $('#mbox').innerHTML=`<div class="th"><h3>สรุปสำหรับ LINE${isFam()?' · '+D[AK()].label:''}</h3><div style="display:flex;gap:8px"><button class="btn blue" id="cpy">คัดลอก</button><button class="btn" data-close>ปิด</button></div></div><textarea id="ltxt"></textarea><p class="note">ข้อความอัปเดตตามตัวกรองที่เลือกอยู่ · แก้ไขก่อนคัดลอกได้</p>`;
+  $('#ltxt').value=isFam()?ap5Line():lineText();$('#modal').classList.add('on');
   $('#cpy').onclick=async()=>{try{await navigator.clipboard.writeText($('#ltxt').value);toast('คัดลอกแล้ว — วางใน LINE ได้เลย')}catch(e){$('#ltxt').select();toast('กด Ctrl+C เพื่อคัดลอก')}};
 }
 }
