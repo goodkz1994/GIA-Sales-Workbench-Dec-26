@@ -635,15 +635,48 @@ function vStock(rs){
   <div class="tw"><table id="sttab"><thead><tr>${cols.map(([k,l,al],i)=>`<th data-k="${k}" class="${i?'':'stk'}" style="${al?'text-align:left':''}">${l}${ar(S.stSort,k,S.stDir)}</th>`).join('')}</tr></thead>
   <tbody>${L.map(x=>`<tr><td class="stk" style="text-align:left">${S.stLv==='cat'?`<span class="cpill">${esc(x.n)}</span>`:esc(x.n)}</td><td class="num">${fmt(x.sq)}</td><td class="num">${fmt(x.sa)}</td><td class="num">${pct(x.sm)}</td><td class="num"><b>${fmt(x.q)}</b></td><td class="num">${fmt(x.a)}</td><td class="num">${pct(x.am)}</td><td class="num">${x.avg.toFixed(1)}</td><td class="num">${cov(x.cov)}</td><td><div class="rrc"><div class="mini"><i style="width:${Math.min(100,(x.st||0)*100)}%;background:#10B981"></i></div><span class="num">${pct(x.st)}</span></div></td><td>${chip(x.sq,x.q)}</td></tr>`).join('')}</tbody>
   <tfoot><tr><td class="stk">TOTAL</td><td class="num">${fmt(T.sq)}</td><td class="num">${fmt(T.sa)}</td><td class="num">100%</td><td class="num">${fmt(T.aq)}</td><td class="num">${fmt(T.aa)}</td><td class="num">100%</td><td class="num">${tAvg.toFixed(1)}</td><td class="num">${cov(tCov)}</td><td class="num">${pct(tSt)}</td><td></td></tr></tfoot></table></div></section>
-  <section class="card"><div class="th"><div><h2>Stock vs Sale Out by SKU</h2><div class="note">${fmt(K.length)} SKU · ทั้งประเทศ (237 สาขา) · ใช้ตัวกรอง Category / Brand ด้านบน (ตัวกรองสาขาไม่มีผลกับตารางนี้) · แสดง ${Math.min(S.skN,K.length)} รายการแรก</div></div>
+  <section class="card"><div class="th"><div><h2>Stock vs Sale Out by SKU</h2><div class="note">${fmt(K.length)} SKU · ทั้งประเทศ (237 สาขา) · <b>คลิกที่ SKU เพื่อดูว่าของอยู่สาขาไหน</b> · ใช้ตัวกรอง Category / Brand ด้านบน (ตัวกรองสาขาไม่มีผลกับตารางนี้) · แสดง ${Math.min(S.skN,K.length)} รายการแรก</div></div>
   <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="skq" type="search" placeholder="ค้นหา MAT / ชื่อสินค้า / Brand" value="${esc(S.skQ)}" style="border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-height:38px;width:240px;background:var(--card)"><button class="btn${S.skDeadOnly?' blue':''}" id="skdead">${S.skDeadOnly?'✓ เฉพาะไม่มียอด':'ดูเฉพาะไม่มียอด'}</button></div></div>
   <div class="tw" style="max-height:560px"><table id="sktab"><thead><tr>${kcols.map(([k,l,al],i)=>`<th data-k="${k}" class="${i?'':'stk'}" style="${al?'text-align:left':''}">${l}${ar(S.skSort,k,S.skDir)}</th>`).join('')}</tr></thead>
-  <tbody>${K.slice(0,S.skN).map(x=>`<tr><td class="stk num" style="text-align:left">${x.mat}</td><td style="text-align:left;max-width:360px;overflow:hidden;text-overflow:ellipsis" title="${esc(x.d)}">${esc(x.d)}</td><td style="text-align:left">${esc(cname(x.k))}</td><td style="text-align:left">${esc(x.b)}</td><td class="num"><b>${fmt(x.sq)}</b></td><td class="num">${fmt(x.sv)}</td><td class="num">${fmt(x.sh)}</td><td class="num"><b>${fmt(x.q)}</b></td><td class="num">${fmt(x.a)}</td><td class="num">${cov(x.cov)}</td><td class="num">${pct(x.st)}</td><td>${chip(x.sq,x.q)}</td></tr>`).join('')}</tbody></table></div>
+  <tbody>${K.slice(0,S.skN).map(x=>`<tr data-mat="${x.mat}" style="cursor:pointer" title="คลิกเพื่อดูรายสาขา"><td class="stk num" style="text-align:left"><span style="color:var(--b);text-decoration:underline">${x.mat}</span></td><td style="text-align:left;max-width:360px;overflow:hidden;text-overflow:ellipsis" title="${esc(x.d)}">${esc(x.d)}</td><td style="text-align:left">${esc(cname(x.k))}</td><td style="text-align:left">${esc(x.b)}</td><td class="num"><b>${fmt(x.sq)}</b></td><td class="num">${fmt(x.sv)}</td><td class="num">${fmt(x.sh)}</td><td class="num"><b>${fmt(x.q)}</b></td><td class="num">${fmt(x.a)}</td><td class="num">${cov(x.cov)}</td><td class="num">${pct(x.st)}</td><td>${chip(x.sq,x.q)}</td></tr>`).join('')}</tbody></table></div>
   ${K.length>S.skN?`<p style="text-align:center;margin:10px 0 0"><button class="btn" id="skmore">แสดงเพิ่มอีก 200 รายการ</button></p>`:''}</section>`;
+}
+
+let SKUSHOP=null;
+async function skuDrill(mat){
+  const x=(STK.K||[]).find(r=>String(r.mat)===String(mat))||{};
+  $('#mbox').innerHTML='<div class="empty">กำลังโหลดข้อมูลรายสาขา…</div>';$('#modal').classList.add('on');
+  try{if(!SKUSHOP)SKUSHOP=await fetch('skushop.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json())}catch(e){$('#mbox').innerHTML='<div class="empty">โหลดข้อมูลรายสาขาไม่สำเร็จ</div><p style="text-align:center"><button class="btn" data-close>ปิด</button></p>';return}
+  const F=S.f,ok=s=>s&&(!F.zone||s.zone===F.zone)&&(!F.area||s.area===F.area)&&(!F.type||s.type===F.type)&&(!F.tier||s.tier===F.tier)&&(!F.shop||String(s.code)===F.shop);
+  const all=(SKUSHOP[mat]||[]).map(([c,sq,q,a])=>({s:SH[c],sq,q,a})).filter(r=>ok(r.s));
+  const mode=skuDrill.mode||'all';
+  const L=all.filter(r=>mode==='idle'?r.sq>0&&r.q<=0:mode==='oos'?r.sq<=0&&r.q>0:mode==='sell'?r.q>0:true).sort((a,b)=>b.sq-a.sq||b.q-a.q);
+  const A={};for(const r of all){const g=A[r.s.area]||(A[r.s.area]={z:r.s.zone,n:0,sq:0,q:0,idle:0});g.sq+=r.sq;g.q+=r.q;if(r.sq>0)g.n++;if(r.sq>0&&r.q<=0)g.idle++}
+  const AL=Object.entries(A).sort((a,b)=>b[1].sq-a[1].sq);
+  const tsq=all.reduce((t,r)=>t+Math.max(0,r.sq),0),tq=all.reduce((t,r)=>t+r.q,0),nS=all.filter(r=>r.sq>0).length,nI=all.filter(r=>r.sq>0&&r.q<=0).length,nO=all.filter(r=>r.sq<=0&&r.q>0).length;
+  const st_=r=>r.sq<=0&&r.q>0?'<span class="chip r">ขายแล้ว ของหมด</span>':r.sq>0&&r.q<=0?'<span class="chip y">มีของ ยังไม่ขาย</span>':'<span class="chip g">มีของ ขายได้</span>';
+  const scope=[F.zone,F.area,F.type,F.tier&&'Tier '+F.tier,F.shop&&SH[F.shop]&&SH[F.shop].name].filter(Boolean).join(' · ');
+  $('#mbox').style.maxWidth='980px';
+  $('#mbox').innerHTML=`<div id="skubox"><div class="th"><div><div class="kl">MAT ${esc(mat)} · ${esc(cname(x.k||''))} · ${esc(x.b||'')}</div><h3 style="margin:2px 0">${esc(x.d||'')}</h3><div class="note">${scope?'ตามตัวกรอง: '+esc(scope)+' · ':''}Stock ณ ไฟล์ล่าสุด · ขาย MTD 1–${D.day}</div></div>
+  <div style="display:flex;gap:8px" data-html2canvas-ignore><button class="btn blue" id="skx">Export Excel</button><button class="ib sm" id="skshot" aria-label="บันทึกภาพ">${CAM}</button><button class="btn" data-close>ปิด</button></div></div>
+  <section class="kpis" style="grid-template-columns:repeat(4,minmax(0,1fr));margin-bottom:12px">
+  <div class="card kpi" style="--c:#475569"><div class="kl">STOCK รวม</div><div class="kv num">${fmt(tsq)}</div><div class="ks">อยู่ใน ${nS} สาขา</div></div>
+  <div class="card kpi" style="--c:#F97316"><div class="kl">ขาย MTD</div><div class="kv num">${fmt(tq)}</div><div class="ks">${all.filter(r=>r.q>0).length} สาขาขายได้</div></div>
+  <div class="card kpi" style="--c:#F59E0B"><div class="kl">มีของ ยังไม่ขาย</div><div class="kv num y">${nI}</div><div class="ks">สาขา · ควรผลักดันการขาย</div></div>
+  <div class="card kpi" style="--c:#EF4444"><div class="kl">ขายแล้ว ของหมด</div><div class="kv num r">${nO}</div><div class="ks">สาขา · ควรเติมของ</div></div></section>
+  <p class="ct">แยกตาม Area</p><div class="tw" style="max-height:220px;margin-bottom:12px"><table><thead><tr><th class="stk" style="text-align:left">AREA</th><th style="text-align:left">REGION</th><th>สาขามีของ</th><th>STOCK</th><th>ขาย MTD</th><th>มีของ ยังไม่ขาย</th></tr></thead><tbody>${AL.map(([k,g])=>`<tr><td class="stk" style="text-align:left">${esc(k)}</td><td style="text-align:left">${esc(g.z)}</td><td class="num">${g.n}</td><td class="num"><b>${fmt(g.sq)}</b></td><td class="num">${fmt(g.q)}</td><td class="num ${g.idle?'y':''}">${g.idle}</td></tr>`).join('')}</tbody></table></div>
+  <div class="th" style="margin-bottom:6px"><p class="ct" style="margin:0">รายสาขา (${L.length})</p><div class="seg" id="skmode" data-html2canvas-ignore>${[['all','ทั้งหมด'],['idle','มีของ ยังไม่ขาย'],['oos','ขายแล้ว ของหมด'],['sell','ขายได้']].map(([k,l])=>`<button data-m="${k}" class="${mode===k?'on':''}">${l}</button>`).join('')}</div></div>
+  <div class="tw" style="max-height:380px"><table><thead><tr><th class="stk" style="text-align:left">SHOP</th><th style="text-align:left">AREA</th><th style="text-align:left">TYPE</th><th>STOCK</th><th>ขาย MTD</th><th>NET (฿)</th><th style="text-align:left">สถานะ</th></tr></thead>
+  <tbody>${L.length?L.map(r=>`<tr><td class="stk" style="text-align:left">${esc(r.s.name)}</td><td style="text-align:left">${esc(r.s.area)}</td><td style="text-align:left">${esc(r.s.type)}</td><td class="num"><b>${fmt(r.sq)}</b></td><td class="num">${fmt(r.q)}</td><td class="num">${fmt(r.a)}</td><td style="text-align:left">${st_(r)}</td></tr>`).join(''):'<tr><td colspan="7" class="empty">ไม่มีสาขาในกลุ่มนี้</td></tr>'}</tbody></table></div></div>`;
+  $('#skmode').onclick=e=>{const b=e.target.closest('button');if(b){skuDrill.mode=b.dataset.m;skuDrill(mat)}};
+  $('#skshot').onclick=()=>shot($('#skubox'));
+  $('#skx').onclick=async()=>{const rows=[['MAT','Description','Shop Code','Shop','Region','Area','Type','Stock','Sold MTD','Net MTD','Status'],...all.sort((a,b)=>b.sq-a.sq).map(r=>[mat,x.d||'',r.s.code,r.s.name,r.s.zone,r.s.area,r.s.type,r.sq,r.q,r.a,r.sq<=0&&r.q>0?'ขายแล้ว ของหมด':r.sq>0&&r.q<=0?'มีของ ยังไม่ขาย':'มีของ ขายได้'])];
+    const fn=`SKU_${mat}_by_Shop_${D.asof}`;try{await loadLib('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(rows),'Shops');await save(fn+'.xlsx',new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})]))}catch(e){await save(fn+'.csv','﻿'+rows.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n'))}};
 }
 function bindStock(){
   const l=$('#stlv');if(!l)return;l.onclick=e=>{const b=e.target.closest('button');if(b){S.stLv=b.dataset.l;S.stSort='sa';S.stDir=-1;render()}};
   $('#sttab thead').onclick=e=>{const h=e.target.closest('[data-k]');if(!h)return;const k=h.dataset.k==='stat'?'cov':h.dataset.k;S.stDir=S.stSort===k?-S.stDir:(k==='n'?1:-1);S.stSort=k;render()};
+  $('#sktab tbody').onclick=e=>{const r=e.target.closest('[data-mat]');if(r){skuDrill.mode='all';skuDrill(r.dataset.mat)}};
   $('#sktab thead').onclick=e=>{const h=e.target.closest('[data-k]');if(!h)return;const k=h.dataset.k==='stat'?'cov':h.dataset.k;S.skDir=S.skSort===k?-S.skDir:(['mat','d','k','b'].includes(k)?1:-1);S.skSort=k;render()};
   let tm;$('#skq').oninput=e=>{clearTimeout(tm);tm=setTimeout(()=>{S.skQ=e.target.value;S.skN=100;render();const i=$('#skq');i.focus();i.setSelectionRange(i.value.length,i.value.length)},300)};
   $('#skdead').onclick=()=>{S.skSort='sv';S.skDir=-1;S.skQ='';S.skN=100;S.skDeadOnly=!S.skDeadOnly;render()};
@@ -740,7 +773,7 @@ function vBrand(rs){
   +`<p class="note">เป้า Brand = Target Top Down GIA (ระดับ Shop × Category × Group Brand) กระจายลงแต่ละแบรนด์ตามสัดส่วนในชีต Target by Brand · แบรนด์ที่ไม่มีเป้าแสดง RANK เป็น –</p>`;
 }
 /* drill */
-function drill(k){
+function drill(k){$('#mbox').style.maxWidth='';
   const rs=filtered().filter(r=>r.k===k);const L=Object.entries(group(rs,dimOf)).map(([a,o])=>[a,met(o,'q'),met(o,'a')]).sort((x,y)=>y[2].act-x[2].act);
   $('#mbox').innerHTML=`<div class="th"><h3>${esc(cname(k))} · แยกตาม ${VL()}</h3><button class="btn" data-close>ปิด</button></div><div class="tw"><table><thead><tr><th class="stk">${VL()}</th><th>QTY</th><th>NET</th><th>TARGET NET</th><th>%RR</th><th>STOCK</th></tr></thead><tbody>${L.map(([a,q,m])=>`<tr><td class="stk">${esc(a)}</td><td class="num">${fmt(q.act)}</td><td class="num">${fmt(m.act)}</td><td class="num">${fmt(m.tgt)}</td><td class="num ${st(m.rr)}"><b>${pct(m.rr)}</b></td><td class="num">${fmt(m.stq)} · ${sh(m.sta)}</td></tr>`).join('')}</tbody></table></div>${(()=>{const Bq=Object.entries(group(rs,r=>r.br)).map(([b,o])=>[b,met(o,'a'),met(o,'q')]).filter(x=>x[1].act||x[1].tgt).sort((x,y)=>y[1].act-x[1].act);return `<h3 style="margin-top:14px">แยกตาม BRAND</h3><div class="tw"><table><thead><tr><th class="stk">BRAND</th><th>QTY</th><th>NET</th><th>TARGET NET</th><th>%RR</th><th>STOCK</th></tr></thead><tbody>${Bq.map(([b,m,q])=>`<tr><td class="stk">${esc(b)}</td><td class="num">${fmt(q.act)}</td><td class="num">${fmt(m.act)}</td><td class="num">${fmt(m.tgt)}</td><td class="num ${isFinite(m.rr)?st(m.rr):''}"><b>${pct(m.rr)}</b></td><td class="num">${fmt(m.stq)} · ${sh(m.sta)}</td></tr>`).join('')}</tbody></table></div>`})()}<p class="note"><button class="btn" id="usecat">กรองทั้งหน้าด้วยหมวดนี้</button></p>`;
   $('#modal').classList.add('on');$('#usecat').onclick=()=>{S.grp=k[0];S.f.cat=k;$('#modal').classList.remove('on');render()};
@@ -836,7 +869,7 @@ ${Ar.slice(-3).reverse().map(g=>`${g.rk}. ${g.k} ${fmt(g.q)}/${f1(g.td)} = ${pct
 No Sale: ${T.ns} / ${T.n} สาขา (${pct(T.ns/T.n,0)})
 Stock ${A.stk}: ${fmt(sq)} ชิ้น${A.allModels?`\n\n📦 By Model (วันนี้)\n${A.models.map((m,i)=>`${m}: ${L.reduce((t,x)=>t+((A.fam[x.s.code]||[])[i]||0),0)}`).join('\n')}`:''}`;
 }
-function showLine(){
+function showLine(){$('#mbox').style.maxWidth='';
   $('#mbox').innerHTML=`<div class="th"><h3>สรุปสำหรับ LINE${isFam()?' · '+D[AK()].label:''}</h3><div style="display:flex;gap:8px"><button class="btn blue" id="cpy">คัดลอก</button><button class="btn" data-close>ปิด</button></div></div><textarea id="ltxt"></textarea><p class="note">ข้อความอัปเดตตามตัวกรองที่เลือกอยู่ · แก้ไขก่อนคัดลอกได้</p>`;
   $('#ltxt').value=isFam()?ap5Line():lineText();$('#modal').classList.add('on');
   $('#cpy').onclick=async()=>{try{await navigator.clipboard.writeText($('#ltxt').value);toast('คัดลอกแล้ว — วางใน LINE ได้เลย')}catch(e){$('#ltxt').select();toast('กด Ctrl+C เพื่อคัดลอก')}};
