@@ -319,7 +319,7 @@ function syncChrome(){
   {const bs=[...new Set(ROWS.filter(r=>(S.grp==='ALL'||r.g===S.grp)&&(!S.f.cat||r.k===S.f.cat)&&(r.ta>0||r.aa>0||r.tq>0||r.aq>0)).map(r=>r.br))].sort();
   $('#f-brand').innerHTML='<option value="">Brand: ทั้งหมด</option><optgroup label="Group Brand">'+D.gbs.map(g=>`<option value="g:${g}"${S.f.brand==='g:'+g?' selected':''}>กลุ่ม ${gbn(g)}</option>`).join('')+'</optgroup><optgroup label="Brand">'+bs.map(b=>`<option value="${esc(b)}"${S.f.brand===b?' selected':''}>${esc(b)}</option>`).join('')+'</optgroup>'}
   {const st=S.tab==='stock';$('#f-mdl').style.display=$('#f-smdl').style.display=st?'':'none';
-   if(st&&D.mdls){const pool=skuPool();const M=D.mdls;opts('#f-mdl','Model',[...new Set(pool.map(r=>M[r[9]]))].sort(),S.f.mdl);opts('#f-smdl','Sub Model',[...new Set(pool.filter(r=>!S.f.mdl||M[r[9]]===S.f.mdl).map(r=>M[r[10]]))].sort(),S.f.smdl)}}
+   if(st&&D.mdls){const DEV=new Set(['A|CASE','A|FILM']);const pool=skuPool().filter(r=>!DEV.has(D.cats[r[2]]));const M=D.mdls;opts('#f-mdl','Model',[...new Set(pool.map(r=>M[r[9]]))].sort(),S.f.mdl);opts('#f-smdl','Sub Model',[...new Set(pool.filter(r=>!S.f.mdl||M[r[9]]===S.f.mdl).map(r=>M[r[10]]))].sort(),S.f.smdl)}}
   opts('#f-status','Status',['g','y','r'],S.f.status,v=>({g:'≥100% ตามเป้า',y:'80–99% ใกล้เป้า',r:'<80% ต่ำกว่าเป้า'}[v]));
   const tl=TABS.find(t=>t[0]===S.tab)[1];
   $('#title').textContent=`${GRP[S.grp]} · ${tl}`;
