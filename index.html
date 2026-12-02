@@ -293,7 +293,7 @@ function init(d){
     const w=new Float32Array(30);let sum=0;
     for(let i=0;i<30;i++){w[i]=DAYW[i]*(.7+.6*rnd(shop,ci,bi,i+11));sum+=w[i]}
     for(let i=0;i<30;i++)w[i]/=sum;
-    const pp=PH[d.cats[ci][0]];const real=r.length>=14;if(real){D.realHist=true}return{pq:tq*pp,pa:ta*pp,shop,ci,bi,br:d.brands[bi],gb:d.gbs[gi],s:SH[shop],k:d.cats[ci],g:d.cats[ci][0],tq,ta,aq,aa,sq,sa,nq,na,w,lq:nq*w[23],la:na*w[23],...(real?{nq:r[10],na:r[11],lq:r[12],la:r[13],dq:r[14]||0,da:r[15]||0,l4q:r[16]||0,l4a:r[17]||0}:{})};
+    const pp=PH[d.cats[ci][0]];const _wi=d.weeks.findIndex(([a,b])=>d.day>=a&&d.day<=b),_wp=d.phase[d.cats[ci][0]][_wi];const real=r.length>=14;if(real){D.realHist=true}return{wtq:tq*_wp,wta:ta*_wp,pq:tq*pp,pa:ta*pp,shop,ci,bi,br:d.brands[bi],gb:d.gbs[gi],s:SH[shop],k:d.cats[ci],g:d.cats[ci][0],tq,ta,aq,aa,sq,sa,nq,na,w,lq:nq*w[23],la:na*w[23],...(real?{nq:r[10],na:r[11],lq:r[12],la:r[13],dq:r[14]||0,da:r[15]||0,l4q:r[16]||0,l4a:r[17]||0,wq:r[18]||0,wa:r[19]||0,pwq:r[20]||0,pwa:r[21]||0}:{})};
   });
   const dt=new Date(d.asof+'T00:00:00');
   {const g=d.generated?new Date(d.generated.replace(' ','T')+':00'):null;
@@ -352,7 +352,7 @@ function filtered(){
   if(F.status){const by=group(rs,r=>r.shop);const ok=new Set(Object.entries(by).filter(([,o])=>st(met(o).rr)===F.status).map(([k])=>+k));rs=rs.filter(r=>ok.has(r.shop))}
   return rs;
 }
-function group(rs,kf){const o={};for(const r of rs){const k=kf(r);const a=o[k]||(o[k]={tq:0,ta:0,aq:0,aa:0,sq:0,sa:0,nq:0,na:0,lq:0,la:0,pq:0,pa:0,dq:0,da:0,l4q:0,l4a:0});for(const f of['tq','ta','aq','aa','sq','sa','nq','na','lq','la','pq','pa','dq','da','l4q','l4a'])a[f]+=r[f]||0}return o}
+function group(rs,kf){const o={};for(const r of rs){const k=kf(r);const a=o[k]||(o[k]={tq:0,ta:0,aq:0,aa:0,sq:0,sa:0,nq:0,na:0,lq:0,la:0,pq:0,pa:0,dq:0,da:0,l4q:0,l4a:0,wq:0,wa:0,pwq:0,pwa:0,wtq:0,wta:0});for(const f of['tq','ta','aq','aa','sq','sa','nq','na','lq','la','pq','pa','dq','da','l4q','l4a','wq','wa','pwq','pwa','wtq','wta'])a[f]+=r[f]||0}return o}
 function met(o,m=S.m){
   const t=o['t'+m],a=o['a'+m],td=o['p'+m],rr=td?a/td:NaN,rv=td?rr*t:a/D.day*D.days;
   return{tgt:t,act:a,ttd:td,ph:t?td/t:NaN,rrv:rv,ach:t?a/t:NaN,rr,mom:o['n'+m]?rv/o['n'+m]-1:NaN,wow:o['l'+m]?(D.realHist?o['d'+m]:a)/o['l'+m]-1:NaN,stk:m==='a'?o.sa:o.sq,stq:o.sq,sta:o.sa,cover:o.l4q>0?o.sq/(o.l4q/4):(o.aq?o.sq/(o.aq/D.day*7):NaN)};
@@ -447,7 +447,7 @@ function addShots(){
   document.querySelectorAll('[data-shot]').forEach(bt=>bt.onclick=()=>shot(document.getElementById(bt.dataset.shot)));
 }
 function bindTable(){
-  const tl=$('#tvlv');if(tl)tl.onclick=e=>{const b=e.target.closest('[data-l]');if(b){S.tvLv=b.dataset.l;render()}};
+  document.querySelectorAll('.tvlv').forEach(tl=>tl.onclick=e=>{const b=e.target.closest('[data-l]');if(b){S.tvLv=b.dataset.l;render()}});
   const t=$('#ctab');if(t){t.querySelector('thead').onclick=e=>{const h=e.target.closest('[data-s]');if(!h)return;const k=h.dataset.s;S.sort.d=S.sort.k===k?-S.sort.d:-1;S.sort.k=k;render()};
     t.querySelector('tbody').onclick=e=>{const b=e.target.closest('[data-cat]');if(b)drill(b.dataset.cat);const c=e.target.closest('[data-brand]');if(c){S.f.brand=c.dataset.brand;render()}const d=e.target.closest('[data-shop]');if(d){S.f.shop=d.dataset.shop;S.sort={k:'a.act',d:-1};document.querySelector('.tab[data-t="cat"]').click();scrollTo({top:0,behavior:'smooth'})}}}
   const x=$('#xls');if(x)x.onclick=exportXls;
@@ -457,24 +457,27 @@ function bindTable(){
   document.querySelectorAll('[data-shot]').forEach(bt=>bt.onclick=()=>shot(document.getElementById(bt.dataset.shot)));
   const rb=$('#rsort');if(rb)rb.onclick=()=>{S.rsort=-S.rsort;render()};
 }
-function tvaTable(rs){
+function tvaTable(rs,wk){
   const lv=S.tvLv||'area',KF={area:r=>r.s.area,shop:r=>r.shop};const NF={area:k=>k,shop:k=>SH[k]?SH[k].name.replace(/^True Shop /i,''):k};
   const km=v=>{if(!isFinite(v))return'–';const a=Math.abs(v);return a>=1e6?(v/1e6).toFixed(2)+'M':a>=1e3?(v/1e3).toFixed(1)+'K':fmt(v)};
-  const L=Object.entries(group(rs,KF[lv])).map(([k,o])=>({k,n:NF[lv](k),m:met(o)})).filter(x=>x.m.tgt>0||x.m.act>0);
+  const W=D.weeks[weekOf(D.day)],wfr=(D.day-W[0]+1)/(W[1]-W[0]+1);
+  const metW=o=>{const m=S.m,t=o['wt'+m],a=o['w'+m],td=t*wfr,rr=td?a/td:NaN,p=o['pw'+m];return{tgt:t,act:a,ach:t?a/t:NaN,rr,rrv:td?rr*t:NaN,mom:NaN,wow:p?a/p-1:NaN}};
+  const MF=wk?metW:met;
+  const L=Object.entries(group(rs,KF[lv])).map(([k,o])=>({k,n:NF[lv](k),m:MF(o)})).filter(x=>x.m.tgt>0||x.m.act>0);
   L.sort((a,b)=>(isFinite(b.m.rr)?b.m.rr:-1)-(isFinite(a.m.rr)?a.m.rr:-1)||b.m.act-a.m.act);
-  const T=met(group(rs,()=>1)[1]||{});
+  const T=MF(group(rs,()=>1)[1]||{});
   const rc=v=>!isFinite(v)?'':v>=1?'g':v>=.8?'y':'r';
   const ch=v=>isFinite(v)?`<span class="${v>=0?'g':'r'}">${v>=0?'▲':'▼'} ${pct(Math.abs(v))}</span>`:'<span class="mut">–</span>';
   const nR=L.filter(x=>isFinite(x.m.rr)).length;const tier=i=>!isFinite(L[i-1].m.rr)?'':i<=3?'top':i>nR-3?'bot':'';
-  const row=(i,x)=>`<tr class="${tier(i)}"><td class="num">${tier(i)?`<span class="tvk ${tier(i)}">${i}</span>`:`<span class="mut">${i}</span>`}</td><td class="tn">${esc(x.n)}${tier(i)==='top'?' <span class="tvt-tag top">TOP '+i+'</span>':tier(i)==='bot'?' <span class="tvt-tag bot">BOTTOM</span>':''}</td><td class="num">${km(x.m.tgt)}</td><td class="num">${km(x.m.act)}</td><td class="num">${pct(x.m.ach)}</td><td class="num">${km(x.m.rrv)}</td><td class="num b ${rc(x.m.rr)}">${pct(x.m.rr)}</td><td class="num">${ch(x.m.mom)}</td><td class="num">${ch(x.m.wow)}</td></tr>`;
+  const row=(i,x)=>`<tr class="${tier(i)}"><td class="num">${tier(i)?`<span class="tvk ${tier(i)}">${i}</span>`:`<span class="mut">${i}</span>`}</td><td class="tn">${esc(x.n)}${tier(i)==='top'?' <span class="tvt-tag top">TOP '+i+'</span>':tier(i)==='bot'?' <span class="tvt-tag bot">BOTTOM</span>':''}</td><td class="num">${km(x.m.tgt)}</td><td class="num">${km(x.m.act)}</td><td class="num">${pct(x.m.ach)}</td><td class="num">${km(x.m.rrv)}</td><td class="num b ${rc(x.m.rr)}">${pct(x.m.rr)}</td>${wk?'':`<td class="num">${ch(x.m.mom)}</td>`}<td class="num">${ch(x.m.wow)}</td></tr>`;
   const lab={area:'Area',shop:'Shop'}[lv];const unit=S.m==='a'?'Net':'Qty';
-  return `<section class="card" id="tva"><div class="th" style="margin-bottom:8px"><div><h2>Target vs Actual · ราย ${lab} <span class="note">— ${S.grp==='ALL'?'ทุก Category':GRP[S.grp]} · เรียงตาม %RR (${unit}) · <span style="color:#047857">■ Top 3</span> · <span style="color:#B91C1C">■ Bottom 3</span></span></h2><div class="note">%RR = Actual ÷ เป้าสะสม · Run rate = %RR × Target · %MoM = Run rate เทียบยอดเดือนก่อนทั้งเดือน · %WoW = วันนี้เทียบวันเดียวกันสัปดาห์ก่อน ณ เวลาเดียวกัน · ตามตัวกรองด้านบน · สลับ Net/Qty ได้จากปุ่มด้านบน</div></div>
-  <div style="display:flex;gap:8px;align-items:center"><div class="seg" id="tvlv">${[['area','Area'],['shop','Shop']].map(([k,l])=>`<button data-l="${k}" class="${lv===k?'on':''}">${l}</button>`).join('')}</div><button class="ib sm" data-shot="tva" data-html2canvas-ignore aria-label="บันทึกภาพส่วนนี้">${CAM}</button></div></div>
-  <div class="tw tvw"${lv==='shop'?' style="max-height:620px"':''}><table class="tvt"><thead><tr><th>#</th><th style="text-align:left">${lab}</th><th>Target</th><th>Actual</th><th>%Ach</th><th>Run rate</th><th>%RR</th><th>%MoM</th><th>%WoW</th></tr></thead>
+  return `<section class="card" id="${wk?'tvaw':'tva'}"><div class="th" style="margin-bottom:8px"><div><h2>${wk?`Target 8779 · Week ${weekOf(D.day)+1} (${W[0]}–${W[1]} ${new Date(D.asof+'T00:00:00').toLocaleDateString('en-GB',{month:'short'})})`:'Target vs Actual'} · ราย ${lab} <span class="note">— ${S.grp==='ALL'?'ทุก Category':GRP[S.grp]} · เรียงตาม %RR (${unit}) · <span style="color:#047857">■ Top 3</span> · <span style="color:#B91C1C">■ Bottom 3</span></span></h2><div class="note">${wk?`Target W = Target เดือน × %Phasing สัปดาห์ (G/A/I) · Actual WTD = ยอดตั้งแต่ ${W[0]} ถึงวันนี้ (${D.day-W[0]+1}/${W[1]-W[0]+1} วัน) · %RR = Actual WTD ÷ (Target W × ${pct(wfr)}) · Run rate = %RR × Target W · %WoW = WTD เทียบช่วงเดียวกันสัปดาห์ก่อน ณ เวลาเดียวกัน`:''}${wk?'</div><div class="note" hidden>':''}%RR = Actual ÷ เป้าสะสม · Run rate = %RR × Target · %MoM = Run rate เทียบยอดเดือนก่อนทั้งเดือน · %WoW = วันนี้เทียบวันเดียวกันสัปดาห์ก่อน ณ เวลาเดียวกัน · ตามตัวกรองด้านบน · สลับ Net/Qty ได้จากปุ่มด้านบน</div></div>
+  <div style="display:flex;gap:8px;align-items:center"><div class="seg tvlv">${[['area','Area'],['shop','Shop']].map(([k,l])=>`<button data-l="${k}" class="${lv===k?'on':''}">${l}</button>`).join('')}</div><button class="ib sm" data-shot="${wk?'tvaw':'tva'}" data-html2canvas-ignore aria-label="บันทึกภาพส่วนนี้">${CAM}</button></div></div>
+  <div class="tw tvw"${lv==='shop'?' style="max-height:620px"':''}><table class="tvt"><thead><tr><th>#</th><th style="text-align:left">${lab}</th><th>${wk?'Target W'+(weekOf(D.day)+1):'Target'}</th><th>${wk?'Actual WTD':'Actual'}</th><th>%Ach</th><th>Run rate</th><th>%RR</th>${wk?'':'<th>%MoM</th>'}<th>%WoW</th></tr></thead>
   <tbody>${L.map((x,i)=>row(i+1,x)).join('')}</tbody>
-  <tfoot><tr><td></td><td class="tn">TOTAL</td><td class="num">${km(T.tgt)}</td><td class="num">${km(T.act)}</td><td class="num">${pct(T.ach)}</td><td class="num">${km(T.rrv)}</td><td class="num b ${rc(T.rr)}">${pct(T.rr)}</td><td class="num">${ch(T.mom)}</td><td class="num">${ch(T.wow)}</td></tr></tfoot></table></div></section>`;
+  <tfoot><tr><td></td><td class="tn">TOTAL</td><td class="num">${km(T.tgt)}</td><td class="num">${km(T.act)}</td><td class="num">${pct(T.ach)}</td><td class="num">${km(T.rrv)}</td><td class="num b ${rc(T.rr)}">${pct(T.rr)}</td>${wk?'':`<td class="num">${ch(T.mom)}</td>`}<td class="num">${ch(T.wow)}</td></tr></tfoot></table></div></section>`;
 }
-function vOverview(rs){return kpis(rs)+tvaTable(rs)+trendCard('ov',null,rs)}
+function vOverview(rs){return kpis(rs)+tvaTable(rs)+tvaTable(rs,1)+trendCard('ov',null,rs)}
 function vCat(rs){
   const G=Object.entries(group(rs,r=>r.k)).map(([k,o])=>[cname(k),met(o)]);
   const tot=G.reduce((s,x)=>s+x[1].act,0);
