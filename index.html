@@ -235,16 +235,17 @@ staff:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.8-3.5 3.4-5.5 6.5-5.5s5.
 focus:'<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/><circle cx="12" cy="12" r="1"/>',
 att:'<path d="M9 15l6-6"/><path d="M10 6l1-1a5 5 0 0 1 7 7l-1 1M14 18l-1 1a5 5 0 0 1-7-7l1-1"/>',
 promo:'<path d="M3 11l9-8h8v8l-9 9z"/><circle cx="16" cy="7" r="1.5"/>',
+stock:'<path d="M3 7l9-4 9 4-9 4z"/><path d="M3 12l9 4 9-4M3 17l9 4 9-4"/>',
 aw:'<rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9 6V2h6v4M9 18v4h6v-4M12 10v2l1.5 1"/>',
 apa:'<rect x="3" y="10" width="8" height="9" rx="3"/><rect x="13" y="10" width="8" height="9" rx="3"/><path d="M5 10V8a2 2 0 0 1 4 0v2M15 10V8a2 2 0 0 1 4 0v2"/>',
 ap5:'<rect x="6" y="9" width="12" height="11" rx="4"/><path d="M9 9V7a3 3 0 0 1 6 0v2M12 13v2"/>',
 brand:'<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>'};
-const TABS=[['overview','Overview Area'],['cat','Summary By Category'],['brand','By Brand'],['ap5','AirPods 5 (WC)'],['apa','AirPods ทุก Model'],['aw','Apple Watch']];
+const TABS=[['overview','Overview Area'],['cat','Summary By Category'],['brand','By Brand'],['ap5','AirPods 5 (WC)'],['apa','AirPods ทุก Model'],['aw','Apple Watch'],['stock','Stock vs Sale Out']];
 const AK=()=>({apa:'apa',aw:'aw'})[S.tab]||'ap';
 const isFam=()=>['ap5','apa','aw'].includes(S.tab);
 const GRP={ALL:'ALL GIA',G:'G · GADGET',I:'I · IOT',A:'A · ACCESSORIES'};
 const FOCUS=['G|WEARABLE','G|AIRPODS','G|BUDS','A|FILM','A|POWERBANK','A|CHARGER'];
-const S={apLv:'area',tab:'overview',grp:'ALL',m:'a',view:'area',f:{zone:'',area:'',type:'',shop:'',tier:'',cat:'',brand:'',status:''},sort:{k:'a.act',d:-1},rsort:-1};
+const S={stLv:'cat',stSort:'sa',stDir:-1,skSort:'sv',skDir:-1,skQ:'',skN:100,apLv:'area',tab:'overview',grp:'ALL',m:'a',view:'area',f:{zone:'',area:'',type:'',shop:'',tier:'',cat:'',brand:'',status:''},sort:{k:'a.act',d:-1},rsort:-1};
 try{const t=localStorage.getItem('gia-theme');if(t)document.documentElement.dataset.theme=t;const tb=localStorage.getItem('gia-tab');if(tb&&TABS.some(x=>x[0]==tb))S.tab=tb}catch(e){}
 let D,SH={},ROWS=[],DAYW=[];
 const fmt=n=>Math.round(n).toLocaleString('en-US');
@@ -343,8 +344,8 @@ const weekOf=day=>D.weeks.findIndex(([a,b])=>day>=a&&day<=b);
 function render(){syncChrome();const rs=filtered();const v=$('#view-out');
   if(!rs.length&&!isFam()){v.innerHTML='<div class="card empty">ไม่มีข้อมูลตามตัวกรองนี้ — ลองกด Clear Filters</div>';return}
   {const T=group(rs,()=>1)[1];PHNOW=T&&T.ta?T.pa/T.ta:0}
-  const fn={ap5:vAp5,apa:vAp5,aw:vAp5,overview:vOverview,cat:vCat,brand:vBrand,rank:vRank,daily:vDaily,staff:vStaff,focus:vFocus,att:vAtt,promo:vPromo}[S.tab];
-  v.innerHTML=fn(rs);addShots();bindTable();if(S.tab==='daily')drawTrend(rs);
+  const fn={stock:vStock,ap5:vAp5,apa:vAp5,aw:vAp5,overview:vOverview,cat:vCat,brand:vBrand,rank:vRank,daily:vDaily,staff:vStaff,focus:vFocus,att:vAtt,promo:vPromo}[S.tab];
+  v.innerHTML=fn(rs);addShots();bindTable();bindStock();if(S.tab==='daily')drawTrend(rs);
 }
 function kpis(rs){
   const T=met(group(rs,()=>1)[1]);const cur=S.m==='a'?'฿':'';
@@ -593,6 +594,70 @@ const WATCH=`<svg class="wsvg" viewBox="0 0 220 300" role="img" aria-label="ส�
 <circle r="20" stroke="#0c2a33"/><circle r="20" stroke="#22D3EE" stroke-dasharray="100 130" transform="rotate(-90)"/></g>
 <text x="110" y="92" text-anchor="middle" font-size="13" font-weight="700" fill="#E5E7EB" font-family="Sarabun,sans-serif">10:09</text>
 <path d="M60 76 Q80 66 110 66" stroke="#ffffff22" stroke-width="6" fill="none" stroke-linecap="round"/></svg>`;
+
+/* ---------- Stock vs Sale Out ---------- */
+let STK=null;
+const stStat=(sq,q)=>{const avg=q/D.day,cov=avg>0?sq/avg:Infinity;if(sq<=0&&q>0)return['หมด','r'];if(q<=0&&sq>0)return['ไม่มียอด','r'];if(cov>90)return['Overstock','y'];if(cov<14)return['ต่ำ','y'];return['ปกติ','g']};
+function vStock(rs){
+  const LV={cat:['CATEGORY',r=>r.k,cname],brand:['BRAND',r=>r.br,b=>b],area:['AREA',r=>r.s.area,x=>x],type:['TYPE SHOP',r=>r.s.type,x=>x],shop:['SHOP',r=>r.shop,c=>SH[c].name]};
+  const[lvN,kf,nf]=LV[S.stLv];
+  const G=group(rs,kf);const T=group(rs,()=>1)[1]||{sq:0,sa:0,aq:0,aa:0};
+  let L=Object.entries(G).map(([k,o])=>{const avg=o.aq/D.day;return{k,n:nf(k),sq:o.sq,sa:o.sa,q:o.aq,a:o.aa,avg,cov:avg>0?o.sq/avg:Infinity,st:o.aq+o.sq>0?o.aq/(o.aq+o.sq):NaN,sm:T.sa?o.sa/T.sa:0,am:T.aa?o.aa/T.aa:0}}).filter(x=>x.sq||x.q);
+  const sk=S.stSort,dir=S.stDir;L.sort((x,y)=>{const a=x[sk],b=y[sk];if(typeof a==='string')return dir*a.localeCompare(b);return dir*((isFinite(a)?a:1e15)-(isFinite(b)?b:1e15))});
+  const tAvg=T.aq/D.day,tCov=tAvg>0?T.sq/tAvg:Infinity,tSt=T.aq+T.sq?T.aq/(T.aq+T.sq):NaN;
+  const dead=L.filter(x=>x.q<=0&&x.sq>0);
+  // SKU
+  const cats=new Set(rs.map(r=>r.ci)),brs=new Set(rs.map(r=>r.bi));const q=S.skQ.trim().toLowerCase();
+  let K=(D.sku||[]).filter(r=>cats.has(r[2])&&(r[3]<0||brs.has(r[3]))).map(r=>{const avg=r[6]/D.day;return{mat:r[0],d:r[1],k:D.cats[r[2]],b:D.brands[r[3]]||'',sq:r[4],sv:r[5],q:r[6],a:r[7],sh:r[8],cov:avg>0?r[4]/avg:Infinity,st:r[6]+r[4]>0?r[6]/(r[6]+r[4]):NaN}});
+  const kDead=K.filter(x=>x.q<=0&&x.sq>0),kDeadV=kDead.reduce((t,x)=>t+x.sv,0);
+  if(q)K=K.filter(x=>(x.mat+' '+x.d+' '+x.b+' '+cname(x.k)).toLowerCase().includes(q));
+  if(S.skDeadOnly)K=K.filter(x=>x.q<=0&&x.sq>0);
+  const ks=S.skSort,kd=S.skDir;K.sort((x,y)=>{const a=x[ks],b=y[ks];if(typeof a==='string')return kd*a.localeCompare(b);return kd*((isFinite(a)?a:1e15)-(isFinite(b)?b:1e15))});
+  STK={lvN,L,K};
+  const cov=v=>isFinite(v)?fmt(v):'∞';
+  const chip=(sq,qq)=>{const[t,c]=stStat(sq,qq);return `<span class="chip ${c}">${t}</span>`};
+  const ar=(cur,k,d)=>cur===k?(d<0?' ▼':' ▲'):'';
+  const top=Object.entries(group(rs,r=>r.k)).map(([k,o])=>[cname(k),T.sa?o.sa/T.sa:0,T.aa?o.aa/T.aa:0]).sort((a,b)=>b[1]-a[1]).slice(0,12);
+  const mx=Math.max(.01,...top.flatMap(x=>[x[1],x[2]]));
+  const cols=[['n',lvN,'left'],['sq','STOCK (ชิ้น)'],['sa','STOCK (฿)'],['sm','% STOCK MIX'],['q','SALE OUT MTD (ชิ้น)'],['a','SALE OUT MTD (฿)'],['am','% SALE MIX'],['avg','เฉลี่ย/วัน'],['cov','COVER (วัน)'],['st','SELL-THROUGH'],['stat','สถานะ']];
+  const kcols=[['mat','MAT','left'],['d','รายละเอียด','left'],['k','CATEGORY','left'],['b','BRAND','left'],['sq','STOCK'],['sv','STOCK (฿)'],['sh','สาขามีของ'],['q','SOLD MTD'],['a','NET MTD (฿)'],['cov','COVER (วัน)'],['st','SELL-THROUGH'],['stat','สถานะ']];
+  return `<section class="kpis">
+  <div class="card kpi" style="--c:#475569"><div class="kl">STOCK ทั้งหมด</div><div class="kv num">฿${fmt(T.sa)}</div><div class="ks num">${fmt(T.sq)} ชิ้น</div></div>
+  <div class="card kpi" style="--c:#F97316"><div class="kl">SALE OUT MTD</div><div class="kv num">฿${fmt(T.aa)}</div><div class="ks num">${fmt(T.aq)} ชิ้น · ${D.day} วัน</div></div>
+  <div class="card kpi" style="--c:#3B82F6"><div class="kl">ขายเฉลี่ย/วัน</div><div class="kv num">${fmt(tAvg)} ชิ้น</div><div class="ks num">฿${fmt(T.aa/D.day)} ต่อวัน</div></div>
+  <div class="card kpi" style="--c:#B45309"><div class="kl">STOCK COVER</div><div class="kv num">${cov(tCov)} วัน</div><div class="ks">${isFinite(tCov)?(tCov/7).toFixed(1)+' สัปดาห์ · ':''}ตามยอดเฉลี่ย MTD</div></div>
+  <div class="card kpi" style="--c:#10B981"><div class="kl">SELL-THROUGH MTD</div><div class="kv num">${pct(tSt)}</div><div class="ks">ขายแล้ว ÷ (ขายแล้ว + คงเหลือ)</div></div>
+  <div class="card kpi" style="--c:#EF4444"><div class="kl">SKU ไม่มียอดเดือนนี้</div><div class="kv num r">${fmt(kDead.length)} SKU</div><div class="ks num">Stock ฿${fmt(kDeadV)} (${pct(T.sa?kDeadV/T.sa:0,0)})</div></div></section>
+  <section class="card"><div class="th"><div><p class="ct">Stock Mix vs Sale Mix by Category</p><p class="cs">แท่งเทา = สัดส่วนมูลค่า Stock · แท่งส้ม = สัดส่วนยอดขาย MTD · ถ้า Stock สูงกว่ายอดขายมาก = ของจมในหมวดนั้น</p></div></div>
+  <div class="bars">${top.map(([n,a,b])=>`<div class="br" style="grid-template-columns:minmax(0,11em) minmax(0,1fr) 9em"><span class="lb">${esc(n)}</span><div style="display:grid;gap:3px"><div class="trk" style="height:9px"><div class="bar" style="width:${a/mx*100}%;background:#94A3B8"></div></div><div class="trk" style="height:9px"><div class="bar" style="width:${b/mx*100}%;background:#FB923C"></div></div></div><span class="v num" style="font-weight:600;font-size:12px">${pct(a,0)} / <span style="color:#EA580C">${pct(b,0)}</span></span></div>`).join('')}</div></section>
+  <section class="card"><div class="th"><div><h2>Stock vs Sale Out by ${lvN}</h2><div class="note">Stock ณ ไฟล์ล่าสุด · Sale Out = ยอดขายสะสม 1–${D.day} ${new Date(D.asof+'T00:00:00').toLocaleDateString('en-GB',{month:'short'})} · Cover = Stock ÷ ยอดขายเฉลี่ยต่อวัน · สถานะ: ไม่มียอด = มีของแต่ยังไม่ขายเลยเดือนนี้ · Overstock = Cover &gt; 90 วัน · ต่ำ = Cover &lt; 14 วัน · ตามตัวกรองด้านบน · Click header to sort</div></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap"><div class="seg" id="stlv">${Object.entries(LV).map(([k,v])=>`<button data-l="${k}" class="${S.stLv===k?'on':''}">${v[0]==='CATEGORY'?'Category':v[0]==='BRAND'?'Brand':v[0]==='AREA'?'Area':v[0]==='TYPE SHOP'?'Type Shop':'Shop'}</button>`).join('')}</div><button class="btn blue" id="stx"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3v12M7 10l5 5 5-5M4 21h16"/></svg>Export Excel</button></div></div>
+  <div class="tw"><table id="sttab"><thead><tr>${cols.map(([k,l,al],i)=>`<th data-k="${k}" class="${i?'':'stk'}" style="${al?'text-align:left':''}">${l}${ar(S.stSort,k,S.stDir)}</th>`).join('')}</tr></thead>
+  <tbody>${L.map(x=>`<tr><td class="stk" style="text-align:left">${S.stLv==='cat'?`<span class="cpill">${esc(x.n)}</span>`:esc(x.n)}</td><td class="num">${fmt(x.sq)}</td><td class="num">${fmt(x.sa)}</td><td class="num">${pct(x.sm)}</td><td class="num"><b>${fmt(x.q)}</b></td><td class="num">${fmt(x.a)}</td><td class="num">${pct(x.am)}</td><td class="num">${x.avg.toFixed(1)}</td><td class="num">${cov(x.cov)}</td><td><div class="rrc"><div class="mini"><i style="width:${Math.min(100,(x.st||0)*100)}%;background:#10B981"></i></div><span class="num">${pct(x.st)}</span></div></td><td>${chip(x.sq,x.q)}</td></tr>`).join('')}</tbody>
+  <tfoot><tr><td class="stk">TOTAL</td><td class="num">${fmt(T.sq)}</td><td class="num">${fmt(T.sa)}</td><td class="num">100%</td><td class="num">${fmt(T.aq)}</td><td class="num">${fmt(T.aa)}</td><td class="num">100%</td><td class="num">${tAvg.toFixed(1)}</td><td class="num">${cov(tCov)}</td><td class="num">${pct(tSt)}</td><td></td></tr></tfoot></table></div></section>
+  <section class="card"><div class="th"><div><h2>Stock vs Sale Out by SKU</h2><div class="note">${fmt(K.length)} SKU · ทั้งประเทศ (237 สาขา) · ใช้ตัวกรอง Category / Brand ด้านบน (ตัวกรองสาขาไม่มีผลกับตารางนี้) · แสดง ${Math.min(S.skN,K.length)} รายการแรก</div></div>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><input id="skq" type="search" placeholder="ค้นหา MAT / ชื่อสินค้า / Brand" value="${esc(S.skQ)}" style="border:1px solid var(--line);border-radius:10px;padding:7px 10px;min-height:38px;width:240px;background:var(--card)"><button class="btn${S.skDeadOnly?' blue':''}" id="skdead">${S.skDeadOnly?'✓ เฉพาะไม่มียอด':'ดูเฉพาะไม่มียอด'}</button></div></div>
+  <div class="tw" style="max-height:560px"><table id="sktab"><thead><tr>${kcols.map(([k,l,al],i)=>`<th data-k="${k}" class="${i?'':'stk'}" style="${al?'text-align:left':''}">${l}${ar(S.skSort,k,S.skDir)}</th>`).join('')}</tr></thead>
+  <tbody>${K.slice(0,S.skN).map(x=>`<tr><td class="stk num" style="text-align:left">${x.mat}</td><td style="text-align:left;max-width:360px;overflow:hidden;text-overflow:ellipsis" title="${esc(x.d)}">${esc(x.d)}</td><td style="text-align:left">${esc(cname(x.k))}</td><td style="text-align:left">${esc(x.b)}</td><td class="num"><b>${fmt(x.sq)}</b></td><td class="num">${fmt(x.sv)}</td><td class="num">${fmt(x.sh)}</td><td class="num"><b>${fmt(x.q)}</b></td><td class="num">${fmt(x.a)}</td><td class="num">${cov(x.cov)}</td><td class="num">${pct(x.st)}</td><td>${chip(x.sq,x.q)}</td></tr>`).join('')}</tbody></table></div>
+  ${K.length>S.skN?`<p style="text-align:center;margin:10px 0 0"><button class="btn" id="skmore">แสดงเพิ่มอีก 200 รายการ</button></p>`:''}</section>`;
+}
+function bindStock(){
+  const l=$('#stlv');if(!l)return;l.onclick=e=>{const b=e.target.closest('button');if(b){S.stLv=b.dataset.l;S.stSort='sa';S.stDir=-1;render()}};
+  $('#sttab thead').onclick=e=>{const h=e.target.closest('[data-k]');if(!h)return;const k=h.dataset.k==='stat'?'cov':h.dataset.k;S.stDir=S.stSort===k?-S.stDir:(k==='n'?1:-1);S.stSort=k;render()};
+  $('#sktab thead').onclick=e=>{const h=e.target.closest('[data-k]');if(!h)return;const k=h.dataset.k==='stat'?'cov':h.dataset.k;S.skDir=S.skSort===k?-S.skDir:(['mat','d','k','b'].includes(k)?1:-1);S.skSort=k;render()};
+  let tm;$('#skq').oninput=e=>{clearTimeout(tm);tm=setTimeout(()=>{S.skQ=e.target.value;S.skN=100;render();const i=$('#skq');i.focus();i.setSelectionRange(i.value.length,i.value.length)},300)};
+  $('#skdead').onclick=()=>{S.skSort='sv';S.skDir=-1;S.skQ='';S.skN=100;S.skDeadOnly=!S.skDeadOnly;render()};
+  const mo=$('#skmore');if(mo)mo.onclick=()=>{S.skN+=200;render()};
+  $('#stx').onclick=exportStock;
+}
+async function exportStock(){
+  const R=STK;const p1=v=>isFinite(v)?+(v*100).toFixed(1):'';const cv=v=>isFinite(v)?Math.round(v):'';
+  const a=[[R.lvN,'Stock Qty','Stock Value','% Stock Mix','Sale Out MTD Qty','Sale Out MTD Net','% Sale Mix','Avg/Day','Cover Days','Sell-through %','Status'],...R.L.map(x=>[x.n,x.sq,x.sa,p1(x.sm),x.q,x.a,p1(x.am),+x.avg.toFixed(2),cv(x.cov),p1(x.st),stStat(x.sq,x.q)[0]])];
+  const b=[['MAT','Description','Category','Brand','Stock Qty','Stock Value','Shops with stock','Sold MTD','Net MTD','Cover Days','Sell-through %','Status'],...R.K.map(x=>[x.mat,x.d,cname(x.k),x.b,x.sq,x.sv,x.sh,x.q,x.a,cv(x.cov),p1(x.st),stStat(x.sq,x.q)[0]])];
+  const fn=`GIA_Stock_vs_SaleOut_${D.asof}`;
+  try{await loadLib('https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js');const wb=XLSX.utils.book_new();XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(a),'By '+R.lvN.slice(0,25));XLSX.utils.book_append_sheet(wb,XLSX.utils.aoa_to_sheet(b),'By SKU');await save(fn+'.xlsx',new Blob([XLSX.write(wb,{bookType:'xlsx',type:'array'})]))}
+  catch(e){await save(fn+'.csv','﻿'+a.map(r=>r.map(c=>`"${String(c).replace(/"/g,'""')}"`).join(',')).join('\n'))}
+}
 let AP5T=null;
 let trendRO;
 function drawTrend(rs){
