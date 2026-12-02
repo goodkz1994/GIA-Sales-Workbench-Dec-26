@@ -191,6 +191,13 @@ textarea{width:100%;min-height:300px;border:1px solid var(--line);border-radius:
 @media(max-width:1200px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.charts{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:minmax(0,1fr)}.tabs{order:3;flex-basis:100%;justify-content:flex-start}.fbar select{max-width:150px}}
 @media(prefers-reduced-motion:no-preference){.bar,.mini i{transition:width .35s ease}}
+.sov{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:22px}@media(max-width:1100px){.sov{grid-template-columns:1fr}}
+.sgrid{display:grid;gap:10px;margin-bottom:10px}.sgrid.g6{grid-template-columns:repeat(6,minmax(0,1fr))}.sgrid.g4{grid-template-columns:repeat(4,minmax(0,1fr))}.sgrid.g1{grid-template-columns:1fr}
+@media(max-width:1100px){.sgrid.g6{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:700px){.sgrid.g6,.sgrid.g4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.sbx{border:1px solid var(--line);border-radius:8px;padding:12px 12px 10px;background:#F9FAFB;min-height:84px}.sbx.lime{background:#F1FBD3;border-color:#D9EBA6}.sbx.hl{border:1.5px solid #1F2937}.sbx.wh{background:var(--card);min-height:96px}
+.sbx .sbv{font-size:22px;font-weight:600;line-height:1.2}.sbx .sbl{font-size:12.5px;font-weight:600;margin-top:6px;line-height:1.3}.sbx .na{color:#9CA3AF}
+.sh3{font-size:15px;font-weight:700;text-decoration:underline;margin:14px 0 8px}.sh3 .note{text-decoration:none;font-weight:400;margin-left:6px}
+[data-theme=dark] .sbx{background:#1E293B}[data-theme=dark] .sbx.lime{background:#26331A;border-color:#3F5A22}[data-theme=dark] .sbx.hl{border-color:#E2E8F0}
 </style>
 </head>
 <body>
@@ -275,7 +282,7 @@ function init(d){
     const w=new Float32Array(30);let sum=0;
     for(let i=0;i<30;i++){w[i]=DAYW[i]*(.7+.6*rnd(shop,ci,bi,i+11));sum+=w[i]}
     for(let i=0;i<30;i++)w[i]/=sum;
-    const pp=PH[d.cats[ci][0]];const real=r.length>=14;if(real){D.realHist=true}return{pq:tq*pp,pa:ta*pp,shop,ci,bi,br:d.brands[bi],gb:d.gbs[gi],s:SH[shop],k:d.cats[ci],g:d.cats[ci][0],tq,ta,aq,aa,sq,sa,nq,na,w,lq:nq*w[23],la:na*w[23],...(real?{nq:r[10],na:r[11],lq:r[12],la:r[13],dq:r[14]||0,da:r[15]||0}:{})};
+    const pp=PH[d.cats[ci][0]];const real=r.length>=14;if(real){D.realHist=true}return{pq:tq*pp,pa:ta*pp,shop,ci,bi,br:d.brands[bi],gb:d.gbs[gi],s:SH[shop],k:d.cats[ci],g:d.cats[ci][0],tq,ta,aq,aa,sq,sa,nq,na,w,lq:nq*w[23],la:na*w[23],...(real?{nq:r[10],na:r[11],lq:r[12],la:r[13],dq:r[14]||0,da:r[15]||0,l4q:r[16]||0,l4a:r[17]||0}:{})};
   });
   const dt=new Date(d.asof+'T00:00:00');
   {const g=d.generated?new Date(d.generated.replace(' ','T')+':00'):null;
@@ -334,7 +341,7 @@ function filtered(){
   if(F.status){const by=group(rs,r=>r.shop);const ok=new Set(Object.entries(by).filter(([,o])=>st(met(o).rr)===F.status).map(([k])=>+k));rs=rs.filter(r=>ok.has(r.shop))}
   return rs;
 }
-function group(rs,kf){const o={};for(const r of rs){const k=kf(r);const a=o[k]||(o[k]={tq:0,ta:0,aq:0,aa:0,sq:0,sa:0,nq:0,na:0,lq:0,la:0,pq:0,pa:0,dq:0,da:0});for(const f of['tq','ta','aq','aa','sq','sa','nq','na','lq','la','pq','pa','dq','da'])a[f]+=r[f]}return o}
+function group(rs,kf){const o={};for(const r of rs){const k=kf(r);const a=o[k]||(o[k]={tq:0,ta:0,aq:0,aa:0,sq:0,sa:0,nq:0,na:0,lq:0,la:0,pq:0,pa:0,dq:0,da:0,l4q:0,l4a:0});for(const f of['tq','ta','aq','aa','sq','sa','nq','na','lq','la','pq','pa','dq','da','l4q','l4a'])a[f]+=r[f]||0}return o}
 function met(o,m=S.m){
   const t=o['t'+m],a=o['a'+m],td=o['p'+m],rr=td?a/td:NaN,rv=td?rr*t:a/D.day*D.days;
   return{tgt:t,act:a,ttd:td,ph:t?td/t:NaN,rrv:rv,ach:t?a/t:NaN,rr,mom:o['n'+m]?rv/o['n'+m]-1:NaN,wow:o['l'+m]?(D.realHist?o['d'+m]:a)/o['l'+m]-1:NaN,stk:m==='a'?o.sa:o.sq,stq:o.sq,sta:o.sa,cover:o.aq?o.sq/(o.aq/D.day*7):NaN};
@@ -634,11 +641,27 @@ function vStock(rs){
   const mx=Math.max(.01,...top.flatMap(x=>[x[1],x[2]]));
   const cols=[['n',lvN,'left'],['sq','STOCK (ชิ้น)'],['sa','STOCK (฿)'],['sm','% STOCK MIX'],['q','SALE OUT MTD (ชิ้น)'],['a','SALE OUT MTD (฿)'],['am','% SALE MIX'],['avg','เฉลี่ย/วัน'],['cov','COVER (วัน)'],['st','SELL-THROUGH'],['stat','สถานะ']];
   const kcols=[['mat','MAT','left'],['d','รายละเอียด','left'],['k','CATEGORY','left'],['b','BRAND','left'],['md','MODEL','left'],['smd','SUB MODEL','left'],['sq','STOCK'],['sv','STOCK (฿)'],['sh','สาขามีของ'],['q','SOLD MTD'],['a','NET MTD (฿)'],['cov','COVER (วัน)'],['st','SELL-THROUGH'],['stat','สถานะ']];
-  return `<section class="kpis">
-  <div class="card kpi" style="--c:#475569"><div class="kl">STOCK ทั้งหมด</div><div class="kv num">฿${fmt(T.sa)}</div><div class="ks num">${fmt(T.sq)} ชิ้น</div></div>
+  const NA='<span class="na">–</span>',km=v=>{const a=Math.abs(v);return a>=1e6?(v/1e6).toFixed(1)+'M':a>=1e3?(v/1e3).toFixed(1)+'K':fmt(v)};
+  const l4q=T.l4q||0,l4a=T.l4a||0,wq=l4q/4,wa=l4a/4,cw=wq>0?T.sq/wq:Infinity;
+  const l4f=D.hist&&D.hist.l4from?new Date(D.hist.l4from+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' – '+new Date(D.asof+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'}):'';
+  const bx=(v,l,cls='',t='')=>`<div class="sbx ${cls}"${t?` title="${t}"`:''}><div class="sbv num">${v}</div><div class="sbl">${l}</div></div>`;
+  const nd='ยังไม่มีข้อมูลในระบบที่ดึงอยู่ (รายงาน Stock ที่ใช้ตอนนี้มีเฉพาะ Stock ที่สาขา)';
+  return `<section class="card" id="stov"><div class="th" style="margin-bottom:6px"><div><h2>Stock Overview</h2><div class="note">ตามตัวกรองด้านบน · Stock ณ ไฟล์ล่าสุด · ช่องที่เป็น – ยังไม่มีข้อมูล (WH / Intransit / Issue / Aging ต้องใช้รายงานเพิ่ม)</div></div><button class="ib sm" data-shot="stov" data-html2canvas-ignore aria-label="บันทึกภาพส่วนนี้"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button></div>
+  <div class="sov"><div>
+   <div class="sgrid g6">${bx(fmt(T.sq),'Total Stock Qty<br>(Shop+Intransit+WH)','hl lime',nd)}${bx(fmt(T.sq),'Stock at Shop Qty','lime')}${bx(NA,'Stock Issue Qty','lime',nd)}${bx(NA,'Stock Intransit Qty','lime',nd)}${bx(NA,'Stock WH Qty','lime',nd)}${bx(fmt(T.sq),'Total Stock Qty<br>(Shop+Intransit)','lime',nd)}</div>
+   <div class="sgrid g6">${bx(km(T.sa),'Total Stock<br>(Shop+Int+WH)','hl lime',nd)}${bx(km(T.sa),'Stock at Shop Amount','lime')}${bx(NA,'Stock Issue Amount','lime',nd)}${bx(NA,'Stock Intransit Amount','lime',nd)}${bx(NA,'Stock WH Amount','lime',nd)}${bx(km(T.sa),'Total Stock Amount<br>(Shop+Intransit)','lime',nd)}</div>
+   <h3 class="sh3">Sales Overview <span class="note">4 สัปดาห์ล่าสุด ${l4f} (28 วัน)</span></h3>
+   <div class="sgrid g4">${bx(fmt(l4q),'Sales Qty Last 4 Weeks')}${bx(km(l4a),'Sales Net Amount Last 4 Weeks')}${bx(fmt(Math.round(wq)),'Avg Sales Qty/Week')}${bx(km(wa),'Avg Sales Net Amount/Week')}</div>
+   <h3 class="sh3">Stock Aging Overview</h3>
+   <div class="sgrid g4">${bx(NA,'Stock Qty Aging 0-90 Days','',nd)}${bx(NA,'Stock Qty Aging 91-180 Days','',nd)}${bx(NA,'Stock Aging 181-270 Days','',nd)}${bx(NA,'Stock Aging Over 270 Days','',nd)}</div>
+   <div class="sgrid g4">${bx(NA,'Stock Amount Aging 0-90 Days','',nd)}${bx(NA,'Stock Amount Aging 91-180 Days','',nd)}${bx(NA,'Stock Amount Aging 181-270 Days','',nd)}${bx(NA,'Stock Amount Aging Over 270 Days','',nd)}</div>
+  </div><div>
+   <h3 class="sh3" style="margin-top:0">Stock Cover Week</h3>
+   <div class="sgrid g1">${bx(isFinite(cw)?cw.toFixed(1):'∞','Stock Cover Week (Shop)','wh')}${bx(isFinite(cw)?cw.toFixed(1):'∞','Stock Cover Week (Shop+Intransit)','wh',nd)}${bx(isFinite(cw)?cw.toFixed(1):'∞','Stock Cover Week (Shop+Intransit+WH)','wh',nd)}</div>
+   <p class="note" style="margin-top:6px">Cover Week = Stock ÷ ยอดขายเฉลี่ยต่อสัปดาห์ (4 สัปดาห์ล่าสุด)</p>
+  </div></div></section>
+  <section class="kpis" style="grid-template-columns:repeat(3,minmax(0,1fr))">
   <div class="card kpi" style="--c:#F97316"><div class="kl">SALE OUT MTD</div><div class="kv num">฿${fmt(T.aa)}</div><div class="ks num">${fmt(T.aq)} ชิ้น · ${D.day} วัน</div></div>
-  <div class="card kpi" style="--c:#3B82F6"><div class="kl">ขายเฉลี่ย/วัน</div><div class="kv num">${fmt(tAvg)} ชิ้น</div><div class="ks num">฿${fmt(T.aa/D.day)} ต่อวัน</div></div>
-  <div class="card kpi" style="--c:#B45309"><div class="kl">STOCK COVER</div><div class="kv num">${cov(tCov)} วัน</div><div class="ks">${isFinite(tCov)?(tCov/7).toFixed(1)+' สัปดาห์ · ':''}ตามยอดเฉลี่ย MTD</div></div>
   <div class="card kpi" style="--c:#10B981"><div class="kl">SELL-THROUGH MTD</div><div class="kv num">${pct(tSt)}</div><div class="ks">ขายแล้ว ÷ (ขายแล้ว + คงเหลือ)</div></div>
   <div class="card kpi" style="--c:#EF4444"><div class="kl">SKU ไม่มียอดเดือนนี้</div><div class="kv num r">${fmt(kDead.length)} SKU</div><div class="ks num">Stock ฿${fmt(kDeadV)} (${pct(T.sa?kDeadV/T.sa:0,0)})</div></div></section>
   <section class="card"><div class="th"><div><p class="ct">Stock Mix vs Sale Mix by Category</p><p class="cs">แท่งเทา = สัดส่วนมูลค่า Stock · แท่งส้ม = สัดส่วนยอดขาย MTD · ถ้า Stock สูงกว่ายอดขายมาก = ของจมในหมวดนั้น</p></div></div>
