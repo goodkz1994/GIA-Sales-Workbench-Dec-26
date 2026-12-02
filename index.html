@@ -469,7 +469,7 @@ function tvaTable(rs){
   <tbody>${L.map((x,i)=>row(i+1,x)).join('')}</tbody>
   <tfoot><tr><td></td><td class="tn">TOTAL</td><td class="num">${km(T.tgt)}</td><td class="num">${km(T.act)}</td><td class="num">${pct(T.ach)}</td><td class="num">${km(T.rrv)}</td><td class="num b ${rc(T.rr)}">${pct(T.rr)}</td><td class="num">${ch(T.mom)}</td><td class="num">${ch(T.wow)}</td></tr></tfoot></table></div></section>`;
 }
-function vOverview(rs){return kpis(rs)+tvaTable(rs)+trendCard('ov',null,rs)+areaCharts(rs)+catTable(rs,r=>r.shop,c=>SH[c]?SH[c].name.replace(/^True Shop /i,''):c,'Shop Performance','SHOP','shop')}
+function vOverview(rs){return kpis(rs)+tvaTable(rs)+trendCard('ov',null,rs)}
 function vCat(rs){
   const G=Object.entries(group(rs,r=>r.k)).map(([k,o])=>[cname(k),met(o)]);
   const tot=G.reduce((s,x)=>s+x[1].act,0);
