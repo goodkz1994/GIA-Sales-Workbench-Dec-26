@@ -183,6 +183,7 @@ textarea{width:100%;min-height:300px;border:1px solid var(--line);border-radius:
 :root[data-theme=dark] .aphero.awhero{background:linear-gradient(115deg,#111633 0%,#1E2160 55%,#312E81 100%);border-color:#3730A3}
 :root[data-theme=dark] .awhero .hm{color:#C7D2FE}:root[data-theme=dark] .awhero .hp small{color:#A5B4FC}:root[data-theme=dark] .awhero .hp1,:root[data-theme=dark] .awhero .hp2{border-color:#4338CA}
 @media(max-width:760px){.wsvg{height:160px}}
+.badge.upd{background:#DCFCE7;color:#047857;border-color:#A7F3D0}:root[data-theme=dark] .badge.upd{background:#0F2B22;color:#6EE7B7;border-color:#065F46}
 .load{padding:60px;text-align:center;color:var(--mut)}
 @media(max-width:1200px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.charts{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:700px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.grid2{grid-template-columns:minmax(0,1fr)}.tabs{order:3;flex-basis:100%;justify-content:flex-start}.fbar select{max-width:150px}}
@@ -273,7 +274,9 @@ function init(d){
     const pp=PH[d.cats[ci][0]];return{pq:tq*pp,pa:ta*pp,shop,ci,bi,br:d.brands[bi],gb:d.gbs[gi],s:SH[shop],k:d.cats[ci],g:d.cats[ci][0],tq,ta,aq,aa,sq,sa,nq,na,w,lq:nq*w[23],la:na*w[23]};
   });
   const dt=new Date(d.asof+'T00:00:00');
-  $('#asof').textContent=`อัปเดต ${dt.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})} · Day ${d.day}/${d.days}`;
+  {const g=d.generated?new Date(d.generated.replace(' ','T')+':00'):null;
+  $('#asof').textContent=`ข้อมูล ${dt.toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'})} ถึงบิล ${d.lastbill||(d.ap&&d.ap.lastbill)||'–'} · Day ${d.day}/${d.days}`;
+  if(g){const b=document.createElement('span');b.className='badge upd';b.textContent=`อัปเดตล่าสุด ${g.toLocaleDateString('en-GB',{day:'2-digit',month:'short'})} ${d.generated.slice(11)} น.`;$('#asof').after(b)}}
   Object.assign(D.ap,{label:'AirPods 5 (WC)',stk:'AP5 WC'});if(D.apa)Object.assign(D.apa,{label:'AirPods ทุก Model',stk:'AirPods',allModels:1,mat:'',desc:'',emoji:'🎧',hnote:'หมวด AIRPODS ทั้งหมด · Target เดือน = Target Top Down GIA ของหมวด AIRPODS',promo:'โปร AirPods 5 ฿4,990 (ปกติ ฿5,490) 1–7 ธ.ค. 2026'});
   if(D.aw)Object.assign(D.aw,{label:'Apple Watch ทุก Model',stk:'Apple Watch',allModels:1,mat:'',desc:'',emoji:'⌚',img:'watch',hnote:'หมวด WEARABLE · แบรนด์ APPLE ทั้งหมด · Target เดือน = Target Top Down GIA ของ WEARABLE กลุ่ม APPLE',promo:''});
   buildChrome();render();
