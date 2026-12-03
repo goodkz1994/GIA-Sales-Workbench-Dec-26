@@ -230,6 +230,7 @@ textarea{width:100%;min-height:300px;border:1px solid var(--line);border-radius:
 .atg{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}.atc{border:1px solid var(--line);border-radius:14px;padding:14px 16px}.atc h3{margin:0 0 6px;font-size:16px}.atc h3 small{color:var(--mut);font-weight:500;font-size:12px}
 .ath{margin:10px 0 4px;font-size:12px;font-weight:700;color:#2563EB;letter-spacing:.04em}.ath.w{color:#DB2777}.atl{list-style:none;margin:0;padding:0;display:grid;gap:6px}.atl li{display:flex;align-items:center;gap:10px;font-size:13px}
 .atl .tk{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-weight:700;font-size:12px;background:#ECFDF5;color:#047857;border:1.5px solid #10B981;flex:none}.atl li div{flex:1;min-width:0}.atl b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.atl small{color:var(--mut);font-size:11.5px}.atl em{font-style:normal;font-weight:700;color:#047857}
+.atlg{font-size:12px;color:var(--mut);margin-top:4px}.atlg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 4px 0 10px;vertical-align:-2px}
 </style>
 </head>
 <body>
@@ -457,13 +458,14 @@ function vAttR(){
   for(const s of shops){const a=A[s.code];if(!a)continue;const k=KF[lv](s);const g=G[k]||(G[k]=Object.assign({k},Object.fromEntries(F_.map(f=>[f,0]))));for(const f of F_){g[f]+=a[f]||0;T[f]+=a[f]||0}}
   const r=(a,b)=>b>0?a/b:NaN,pp=v=>isFinite(v)?(v*100).toFixed(1)+'%':'–';
   const dp=(a,b)=>{if(!isFinite(a)||!isFinite(b))return '<span class="mut">–</span>';const d=(a-b)*100;return `<span class="${d>=0?'g':'r'}">${d>=0?'▲':'▼'} ${Math.abs(d).toFixed(1)} pts</span>`};
-  const hc=(v,base)=>{if(!isFinite(v))return '';const x=Math.min(1,v/(base*2||1));return `background:rgba(59,130,246,${(.06+x*.32).toFixed(2)})`};
-  const bP=r(T.pm,T.im),bW=r(T.wm,T.im);
+  const hc=(v,base)=>{if(!isFinite(v)||!isFinite(base)||!base)return '';const d=v/base-1;if(d<0){const x=Math.min(1,-d);return `background:rgba(239,68,68,${(.10+x*.45).toFixed(2)});color:${x>.6?'#7F1D1D':'inherit'}`}const x=Math.min(1,d);return `background:rgba(16,185,129,${(.08+x*.35).toFixed(2)})`};
+  const NT={im:0,pm:0,wm:0};for(const sc in A){const s=SH[sc];if(!s)continue;NT.im+=A[sc].im||0;NT.pm+=A[sc].pm||0;NT.wm+=A[sc].wm||0}const nP=r(NT.pm,NT.im),nW=r(NT.wm,NT.im);
+  const bP=nP,bW=nW,fP=r(T.pm,T.im),fW=r(T.wm,T.im);
   const dd=new Date(D.dly.asof+'T00:00:00'),cut=D.dly.cut;
   const card=(l,v,sub,c)=>`<div class="dwb"><small>${l}</small><b class="num">${v}</b><div class="num">${c}</div><span class="mut">${sub}</span></div>`;
   const cards=[card('iPhone สะสมเดือน',fmt(T.im)+' <span>เครื่อง</span>',`วันนี้ ${fmt(T.it)} · เดือนก่อนช่วงเดียวกัน ${fmt(T.ipm)}`,`<span class="${T.im>=T.ipm?'g':'r'}">${T.ipm?(T.im>=T.ipm?'▲ ':'▼ ')+pct(Math.abs(T.im/T.ipm-1)):''}</span> <em>MoM</em>`),
-    card('%Attach AirPods (เดือน)',pp(bP),`AirPods ${fmt(T.pm)} ÷ iPhone ${fmt(T.im)} · เดือนก่อน ${pp(r(T.ppm,T.ipm))}`,dp(bP,r(T.ppm,T.ipm))+' <em>vs เดือนก่อน</em>'),
-    card('%Attach Apple Watch (เดือน)',pp(bW),`Watch ${fmt(T.wm)} ÷ iPhone ${fmt(T.im)} · เดือนก่อน ${pp(r(T.wpm,T.ipm))}`,dp(bW,r(T.wpm,T.ipm))+' <em>vs เดือนก่อน</em>'),
+    card('%Attach AirPods (เดือน)',pp(fP),`AirPods ${fmt(T.pm)} ÷ iPhone ${fmt(T.im)} · เดือนก่อน ${pp(r(T.ppm,T.ipm))}`,dp(fP,r(T.ppm,T.ipm))+' <em>vs เดือนก่อน</em>'),
+    card('%Attach Apple Watch (เดือน)',pp(fW),`Watch ${fmt(T.wm)} ÷ iPhone ${fmt(T.im)} · เดือนก่อน ${pp(r(T.wpm,T.ipm))}`,dp(fW,r(T.wpm,T.ipm))+' <em>vs เดือนก่อน</em>'),
     card(`%Attach AirPods วันนี้ (ถึง ${cut})`,pp(r(T.pt,T.it)),`${fmt(T.pt)} ÷ ${fmt(T.it)} · สัปดาห์ก่อน ${pp(r(T.plw,T.ilw))}`,dp(r(T.pt,T.it),r(T.plw,T.ilw))+' <em>WoW</em>'),
     card(`%Attach Watch วันนี้ (ถึง ${cut})`,pp(r(T.wt,T.it)),`${fmt(T.wt)} ÷ ${fmt(T.it)} · สัปดาห์ก่อน ${pp(r(T.wlw,T.ilw))}`,dp(r(T.wt,T.it),r(T.wlw,T.ilw))+' <em>WoW</em>')].join('');
   const MIN=5,TY={};for(const s of shops){const a=A[s.code];if(!a||(a.im||0)<MIN)continue;(TY[s.type]=TY[s.type]||[]).push({n:s.name.replace(/^True Shop /i,''),ar:s.area,im:a.im||0,pm:a.pm||0,wm:a.wm||0})}
@@ -482,7 +484,7 @@ function vAttR(){
   return `<section class="card" id="attk"><div class="th" style="margin-bottom:10px"><div><h2>%Attach Rate · AirPods / Apple Watch เทียบ iPhone <span class="note">— %Attach = ชิ้น AirPods (หรือ Apple Watch) ÷ เครื่อง iPhone ที่ขายได้ ในสาขาเดียวกัน ช่วงเดียวกัน · ข้อมูลถึง ${dd.toLocaleDateString('en-GB',{day:'numeric',month:'short'})} ${cut} · ตามตัวกรองด้านบน</span></h2></div><button class="ib sm" data-shot="attk" data-html2canvas-ignore aria-label="บันทึกภาพส่วนนี้">${CAM}</button></div>
   <div class="dwk" style="grid-template-columns:repeat(5,minmax(0,1fr))">${cards}</div></section>
   ${tops}
-  <section class="card" id="attt"><div class="th" style="margin-bottom:8px"><div><h2>%Attach ราย ${lvl} <span class="note">เรียงตามยอด iPhone สะสม · สีฟ้าเข้ม = Attach สูงเมื่อเทียบค่าเฉลี่ย · เดือนก่อน = ช่วงวันที่เดียวกันของเดือนก่อน</span></h2></div>
+  <section class="card" id="attt"><div class="th" style="margin-bottom:8px"><div><h2>%Attach ราย ${lvl} <span class="note">เรียงตามยอด iPhone สะสม · เดือนก่อน = ช่วงวันที่เดียวกันของเดือนก่อน</span></h2><div class="atlg">สี %Attach เทียบค่าเฉลี่ย Nationwide (AirPods ${pp(nP)} · Watch ${pp(nW)}): <i style="background:rgba(239,68,68,.55)"></i>ต่ำกว่ามาก <i style="background:rgba(239,68,68,.2)"></i>ต่ำกว่าเล็กน้อย <i style="background:rgba(16,185,129,.2)"></i>สูงกว่าเล็กน้อย <i style="background:rgba(16,185,129,.43)"></i>สูงกว่ามาก</div></div>
   <div style="display:flex;gap:8px;align-items:center"><div class="seg atlv">${[['zone','By Region'],['area','By Area'],['type','By Type Shop'],['shop','By Shop']].map(([k,l])=>`<button data-l="${k}" class="${lv===k?'on':''}">${l}</button>`).join('')}</div><button class="ib sm" data-shot="attt" data-html2canvas-ignore aria-label="บันทึกภาพส่วนนี้">${CAM}</button></div></div>
   <div class="tw"${lv==='shop'?' style="max-height:620px"':''}><table class="tvt att"><thead><tr><th rowspan="2" style="text-align:left">${lvl}</th><th colspan="2" class="gh">iPhone</th><th colspan="5" class="gh sepl">AirPods ทุก Model</th><th colspan="5" class="gh sepl">Apple Watch ทุก Model</th></tr>
   <tr><th>วันนี้</th><th>สะสม</th><th class="sepl">วันนี้</th><th>สะสม</th><th>%Attach</th><th>เดือนก่อน</th><th>เปลี่ยน</th><th class="sepl">วันนี้</th><th>สะสม</th><th>%Attach</th><th>เดือนก่อน</th><th>เปลี่ยน</th></tr></thead>
