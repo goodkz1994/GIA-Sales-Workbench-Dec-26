@@ -233,6 +233,8 @@ textarea{width:100%;min-height:300px;border:1px solid var(--line);border-radius:
 .atlg{font-size:12px;color:var(--mut);margin-top:4px}.atlg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 4px 0 10px;vertical-align:-2px}
 .atl li.bd .tk{background:#FEF2F2;color:#B91C1C;border-color:#F87171}.atl li.bd em{color:#DC2626}
 .tvt th.srt{color:#1D4ED8}
+.fbg{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}@media(max-width:1000px){.fbg{grid-template-columns:1fr}}
+.fbl{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:10px}.fbl li{display:grid;grid-template-columns:54px 1fr;gap:8px;font-size:13.5px;border-left:3px solid #10B981;padding-left:10px}.fbl b{color:#047857}
 </style>
 </head>
 <body>
@@ -272,6 +274,7 @@ textarea{width:100%;min-height:300px;border:1px solid var(--line);border-radius:
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ICON={
+fb:'<path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/>',
 app:'<circle cx="12" cy="7" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
 attr:'<circle cx="8" cy="12" r="4"/><circle cx="16" cy="12" r="4"/>',
 dwm:'<path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/><path d="M3 7l6-4 6 5 6-4"/>',
@@ -289,7 +292,7 @@ aw:'<rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9 6V2h6v4M9 18v4h
 apa:'<rect x="3" y="10" width="8" height="9" rx="3"/><rect x="13" y="10" width="8" height="9" rx="3"/><path d="M5 10V8a2 2 0 0 1 4 0v2M15 10V8a2 2 0 0 1 4 0v2"/>',
 ap5:'<rect x="6" y="9" width="12" height="11" rx="4"/><path d="M9 9V7a3 3 0 0 1 6 0v2M12 13v2"/>',
 brand:'<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>'};
-const TABS=[['overview','Overview Area'],['cat','Summary By Category'],['ap5','AirPods 5 (WC)'],['apa','AirPods ทุก Model'],['aw','Apple Watch'],['stock','Stock vs Sale Out'],['dwm','Daily WoW / MoM'],['attr','%Attach Rate'],['app','APP Apple'],['hot','Hot Promotion']];
+const TABS=[['overview','Overview Area'],['cat','Summary By Category'],['ap5','AirPods 5 (WC)'],['apa','AirPods ทุก Model'],['aw','Apple Watch'],['stock','Stock vs Sale Out'],['dwm','Daily WoW / MoM'],['attr','%Attach Rate'],['app','APP Apple'],['hot','Hot Promotion'],['fb','Feedback']];
 const AK=()=>({apa:'apa',aw:'aw'})[S.tab]||'ap';
 const isFam=()=>['ap5','apa','aw'].includes(S.tab);
 const GRP={ALL:'ALL GIA',G:'G · GADGET',I:'I · IOT',A:'A · ACCESSORIES'};
@@ -350,7 +353,7 @@ function buildChrome(){
 function setGrp(g){S.grp=g;S.f.cat='';if(S.f.brand&&!S.f.brand.startsWith('g:'))S.f.brand='';render()}
 function opts(id,label,vals,cur,lab=v=>v){$(id).innerHTML=`<option value="">${label}: ทั้งหมด</option>`+vals.map(v=>`<option value="${esc(v)}"${v==cur?' selected':''}>${esc(lab(v))}</option>`).join('')}
 function syncChrome(){
-  {const h=S.tab==='hot';$('#pills').style.display=h?'none':'';document.querySelector('.fbar').style.display=h?'none':''}
+  {const h=S.tab==='hot'||S.tab==='fb';$('#pills').style.display=h?'none':'';document.querySelector('.fbar').style.display=h?'none':''}
   {const fx=['ap5','apa','aw','stock','app','attr'].includes(S.tab);$('#meas').style.display=fx?'none':'';let u=$('#measU');if(!u){u=document.createElement('span');u.id='measU';u.className='note';u.style.cssText='align-self:center;padding:0 6px';$('#meas').after(u)}u.textContent=fx?(S.tab==='stock'?'หน่วย: ชิ้น และ ฿ (แสดงทั้งคู่)':'หน่วย: ชิ้น (Target ตั้งเป็นชิ้น)'):'';u.style.display=fx?'':'none'}
   const cnt={G:0,I:0,A:0};D.cats.forEach(c=>cnt[c[0]]++);
   $('#pills').innerHTML=Object.entries(GRP).map(([g,l])=>`<button class="cp${S.grp===g?' on':''}" data-g="${g}">${l}${g==='ALL'?'':` <span>(${cnt[g]} Category)</span>`}</button>`).join('');
@@ -549,6 +552,13 @@ function vApp(){
   ${one('w','Apple Watch ทุก Model','appw')}
   ${ins('w','Apple Watch','appiw')}`;
 }
+const FB_URL='https://docs.google.com/forms/d/e/1FAIpQLScLVXpgu_keKAXWLbnOPovUyW5NwoDFs_pgygdVGiyFqjbVuQ/viewform';
+function vFb(){
+  const log=[['3 Dec','เพิ่มหน้า APP Apple, %Attach Rate (Top/Bottom 3), Daily WoW / MoM พร้อม %Ach และสลับ Net/Qty'],['3 Dec','เพิ่ม Hot Promotion ดึงสื่อจาก Google Drive'],['2 Dec','ข้อมูลเชิงลึกสำหรับผู้บริหาร + Alerts สาขา No Sale (รายเดือน)'],['2 Dec','Target vs Actual ราย Area / Shop + Target 8779 รายสัปดาห์, รวม Target สาขา DTAC']];
+  return `<section class="hotb" style="background:linear-gradient(100deg,#1E3A8A,#3B82F6 55%,#60A5FA)"><div><div class="hk">💬 FEEDBACK · GIA SALES DASHBOARD</div><h2>ช่วยกันทำให้ Dashboard ดีขึ้น</h2><div class="hs">อยากให้เพิ่มข้อมูลอะไร เจอตัวเลขแปลก หรือมีไอเดีย บอกเราได้เลย · ใช้เวลาไม่ถึง 1 นาที · ไม่ระบุชื่อก็ได้</div></div><a class="hotd" style="color:#1E3A8A" href="${FB_URL}" target="_blank" rel="noopener">✍️ เปิดฟอร์มในหน้าใหม่</a></section>
+  <div class="fbg"><section class="card" style="padding:0;overflow:hidden"><iframe src="${FB_URL}?embedded=true" title="ฟอร์ม Feedback GIA Sales Dashboard" loading="lazy" style="width:100%;height:1200px;border:0;display:block">กำลังโหลด…</iframe></section>
+  <section class="card"><h2 style="margin-top:0">✅ ปรับแล้วล่าสุด</h2><p class="note">ทุก Feedback จะถูกรวบรวมและจัดลำดับ เรื่องที่ทำแล้วจะแจ้งที่นี่</p><ul class="fbl">${log.map(([d,t])=>`<li><b>${d}</b><span>${esc(t)}</span></li>`).join('')}</ul></section></div>`;
+}
 function vHot(){
   if(!PROMOS){fetch('promos.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{PROMOS=j;if(S.tab==='hot')render()}).catch(()=>{PROMOS={items:[]};if(S.tab==='hot')render()});return '<div class="load">กำลังโหลดโปรโมชัน…</div>'}
   const P=PROMOS,it=P.items||[],tags=[...new Set(it.map(x=>x.tag).filter(Boolean))];const ft=S.hotTag||'';const L=ft?it.filter(x=>x.tag===ft):it;
@@ -562,7 +572,7 @@ function hotBox(i){const it=PROMOS.items;i=(i+it.length)%it.length;let b=$('#hot
   const x=it[i];b.innerHTML=`<div class="lbx"><button class="lbc" aria-label="ปิด">✕</button>${it.length>1?'<button class="lbn p" aria-label="ก่อนหน้า">‹</button><button class="lbn n" aria-label="ถัดไป">›</button>':''}<img src="${esc(x.img)}" alt="${esc(x.title||x.tag||'')}"><div class="lbt"><b>${esc(x.tag||'')}</b> ${esc(x.title||'')} ${x.period?'· '+esc(x.period):''} <span>${i+1}/${it.length}</span></div></div>`;
   b.style.display='flex';b.onclick=e=>{if(e.target.closest('.lbn.p'))hotBox(i-1);else if(e.target.closest('.lbn.n'))hotBox(i+1);else if(e.target===b||e.target.closest('.lbc'))b.style.display='none'};
   document.onkeydown=e=>{if(b.style.display!=='flex')return;if(e.key==='Escape')b.style.display='none';if(e.key==='ArrowLeft')hotBox(i-1);if(e.key==='ArrowRight')hotBox(i+1)}}
-function render(){syncChrome();const v=$('#view-out');if(S.tab==='hot'){v.innerHTML=vHot();v.querySelectorAll('[data-ht]').forEach(b=>b.onclick=()=>{S.hotTag=b.dataset.ht;render()});v.querySelectorAll('[data-hi]').forEach(f=>f.onclick=()=>hotBox(+f.dataset.hi));return}const rs=filtered();
+function render(){syncChrome();const v=$('#view-out');if(S.tab==='fb'){v.innerHTML=vFb();return}if(S.tab==='hot'){v.innerHTML=vHot();v.querySelectorAll('[data-ht]').forEach(b=>b.onclick=()=>{S.hotTag=b.dataset.ht;render()});v.querySelectorAll('[data-hi]').forEach(f=>f.onclick=()=>hotBox(+f.dataset.hi));return}const rs=filtered();
   if(!rs.length&&!isFam()){v.innerHTML='<div class="card empty">ไม่มีข้อมูลตามตัวกรองนี้ — ลองกด Clear Filters</div>';return}
   {const T=group(rs,()=>1)[1];PHNOW=T&&T.ta?T.pa/T.ta:0}
   const fn={app:vApp,attr:vAttR,dwm:vDwm,stock:vStock,ap5:vAp5,apa:vAp5,aw:vAp5,overview:vOverview,cat:vCat,brand:vBrand,rank:vRank,daily:vDaily,staff:vStaff,focus:vFocus,att:vAtt,promo:vPromo}[S.tab];
