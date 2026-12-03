@@ -235,6 +235,15 @@ textarea{width:100%;min-height:300px;border:1px solid var(--line);border-radius:
 .tvt th.srt{color:#1D4ED8}
 .fbg{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;align-items:start}@media(max-width:1000px){.fbg{grid-template-columns:1fr}}
 .fbl{list-style:none;padding:0;margin:10px 0 0;display:grid;gap:10px}.fbl li{display:grid;grid-template-columns:54px 1fr;gap:8px;font-size:13.5px;border-left:3px solid #10B981;padding-left:10px}.fbl b{color:#047857}
+.tab{font-size:13.5px;font-weight:600;color:#334155;padding:7px 11px;min-height:60px;gap:5px;transition:background .15s,transform .15s,box-shadow .15s}
+.tab svg{width:19px;height:19px;padding:6px;box-sizing:content-box;border-radius:10px;background:color-mix(in srgb,var(--tc) 13%,transparent);color:var(--tc);transition:all .15s}
+.tab:hover{background:color-mix(in srgb,var(--tc) 8%,transparent);transform:translateY(-1px)}.tab:hover svg{background:color-mix(in srgb,var(--tc) 22%,transparent)}
+.tab.on{background:linear-gradient(135deg,var(--tc),color-mix(in srgb,var(--tc) 72%,#000));color:#fff;font-weight:700;box-shadow:0 6px 16px color-mix(in srgb,var(--tc) 35%,transparent)}
+.tab.on svg{background:rgba(255,255,255,.22);color:#fff}
+[data-theme=dark] .tab{color:#CBD5E1}[data-theme=dark] .tab.on{color:#fff}
+.tabs{gap:4px;padding:4px 0}
+@media(max-width:1750px){.nav{row-gap:2px;padding-bottom:4px}.tabs{order:3;flex-basis:100%;justify-content:safe center}.nav>.right{margin-left:auto}}
+@media(max-width:1450px){.tab{padding:7px 7px;font-size:12.8px}.tabs{gap:2px}}
 </style>
 </head>
 <body>
@@ -273,6 +282,7 @@ textarea{width:100%;min-height:300px;border:1px solid var(--line);border-radius:
 {
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const TABC={overview:'#2563EB',cat:'#7C3AED',ap5:'#DB2777',apa:'#0EA5E9',aw:'#E11D48',stock:'#0D9488',dwm:'#EA580C',attr:'#4F46E5',app:'#16A34A',hot:'#DC2626',fb:'#CA8A04'};
 const ICON={
 fb:'<path d="M4 5h16v11H8l-4 4z"/><path d="M8 9h8M8 12h5"/>',
 app:'<circle cx="12" cy="7" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
@@ -337,7 +347,7 @@ function init(d){
 
 /* ---------- chrome ---------- */
 function buildChrome(){
-  $('#tabs').innerHTML=TABS.map(([k,l])=>`<button class="tab${S.tab===k?' on':''}" data-t="${k}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>${l}</button>`).join('');
+  $('#tabs').innerHTML=TABS.map(([k,l])=>`<button class="tab${S.tab===k?' on':''}" data-t="${k}" style="--tc:${TABC[k]||'#3B82F6'}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">${ICON[k]}</svg>${l}</button>`).join('');
   $('#tabs').onclick=e=>{const b=e.target.closest('.tab');if(!b)return;S.tab=b.dataset.t;try{localStorage.setItem('gia-tab',S.tab)}catch(_){}document.querySelectorAll('.tab').forEach(x=>x.classList.toggle('on',x===b));render()};
   $('#mode').onclick=e=>{const b=e.target.closest('button');if(b)setGrp(b.dataset.g)};
   $('#pills').onclick=e=>{const b=e.target.closest('.cp');if(b)setGrp(b.dataset.g)};
