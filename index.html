@@ -489,13 +489,13 @@ function vAttR(){
     <td class="num sepl">${fmt(g.wt)}</td><td class="num b">${fmt(g.wm)}</td><td class="num b" style="${hc(aW,bW)}">${pp(aW)}</td><td class="num">${pp(r(g.wpm,g.ipm))}</td><td class="num">${dp(aW,r(g.wpm,g.ipm))}</td></tr>`};
   return `<section class="card" id="attk"><div class="th" style="margin-bottom:10px"><div><h2>%Attach Rate · AirPods / Apple Watch เทียบ iPhone <span class="note">— %Attach = ชิ้น AirPods (หรือ Apple Watch) ÷ เครื่อง iPhone ที่ขายได้ ในสาขาเดียวกัน ช่วงเดียวกัน · ข้อมูลถึง ${dd.toLocaleDateString('en-GB',{day:'numeric',month:'short'})} ${cut} · ตามตัวกรองด้านบน</span></h2></div><button class="ib sm" data-shot="attk" data-html2canvas-ignore aria-label="บันทึกภาพส่วนนี้">${CAM}</button></div>
   <div class="dwk" style="grid-template-columns:repeat(5,minmax(0,1fr))">${cards}</div></section>
-  ${tops}
-  ${bots}
   <section class="card" id="attt"><div class="th" style="margin-bottom:8px"><div><h2>%Attach ราย ${lvl} <span class="note">เรียงตามยอด iPhone สะสม · เดือนก่อน = ช่วงวันที่เดียวกันของเดือนก่อน</span></h2><div class="atlg">สี %Attach เทียบค่าเฉลี่ย Nationwide (AirPods ${pp(nP)} · Watch ${pp(nW)}): <i style="background:rgba(239,68,68,.55)"></i>ต่ำกว่ามาก <i style="background:rgba(239,68,68,.2)"></i>ต่ำกว่าเล็กน้อย <i style="background:rgba(16,185,129,.2)"></i>สูงกว่าเล็กน้อย <i style="background:rgba(16,185,129,.43)"></i>สูงกว่ามาก</div></div>
   <div style="display:flex;gap:8px;align-items:center"><div class="seg atlv">${[['zone','By Region'],['area','By Area'],['type','By Type Shop'],['shop','By Shop']].map(([k,l])=>`<button data-l="${k}" class="${lv===k?'on':''}">${l}</button>`).join('')}</div><button class="ib sm" data-shot="attt" data-html2canvas-ignore aria-label="บันทึกภาพส่วนนี้">${CAM}</button></div></div>
   <div class="tw"${lv==='shop'?' style="max-height:620px"':''}><table class="tvt att"><thead><tr><th rowspan="2" style="text-align:left">${lvl}</th><th colspan="2" class="gh">iPhone</th><th colspan="5" class="gh sepl">AirPods ทุก Model</th><th colspan="5" class="gh sepl">Apple Watch ทุก Model</th></tr>
   <tr><th>วันนี้</th><th>สะสม</th><th class="sepl">วันนี้</th><th>สะสม</th><th>%Attach</th><th>เดือนก่อน</th><th>เปลี่ยน</th><th class="sepl">วันนี้</th><th>สะสม</th><th>%Attach</th><th>เดือนก่อน</th><th>เปลี่ยน</th></tr></thead>
-  <tbody>${L.map(g=>row(g)).join('')}</tbody><tfoot>${row(Object.assign({k:'TOTAL'},T),1)}</tfoot></table></div></section>`;
+  <tbody>${L.map(g=>row(g)).join('')}</tbody><tfoot>${row(Object.assign({k:'TOTAL'},T),1)}</tfoot></table></div></section>
+  ${tops}
+  ${bots}`;
 }
 function vHot(){
   if(!PROMOS){fetch('promos.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{PROMOS=j;if(S.tab==='hot')render()}).catch(()=>{PROMOS={items:[]};if(S.tab==='hot')render()});return '<div class="load">กำลังโหลดโปรโมชัน…</div>'}
