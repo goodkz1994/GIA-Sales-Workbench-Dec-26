@@ -231,6 +231,7 @@ textarea{width:100%;min-height:300px;border:1px solid var(--line);border-radius:
 .ath{margin:10px 0 4px;font-size:12px;font-weight:700;color:#2563EB;letter-spacing:.04em}.ath.w{color:#DB2777}.atl{list-style:none;margin:0;padding:0;display:grid;gap:6px}.atl li{display:flex;align-items:center;gap:10px;font-size:13px}
 .atl .tk{width:22px;height:22px;border-radius:7px;display:grid;place-items:center;font-weight:700;font-size:12px;background:#ECFDF5;color:#047857;border:1.5px solid #10B981;flex:none}.atl li div{flex:1;min-width:0}.atl b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.atl small{color:var(--mut);font-size:11.5px}.atl em{font-style:normal;font-weight:700;color:#047857}
 .atlg{font-size:12px;color:var(--mut);margin-top:4px}.atlg i{display:inline-block;width:12px;height:12px;border-radius:3px;margin:0 4px 0 10px;vertical-align:-2px}
+.atl li.bd .tk{background:#FEF2F2;color:#B91C1C;border-color:#F87171}.atl li.bd em{color:#DC2626}
 </style>
 </head>
 <body>
@@ -471,11 +472,16 @@ function vAttR(){
   const MIN=5,TY={};for(const s of shops){const a=A[s.code];if(!a||(a.im||0)<MIN)continue;(TY[s.type]=TY[s.type]||[]).push({n:s.name.replace(/^True Shop /i,''),ar:s.area,im:a.im||0,pm:a.pm||0,wm:a.wm||0})}
   const tyOrder=Object.keys(TY).sort((a,b)=>TY[b].reduce((t,x)=>t+x.im,0)-TY[a].reduce((t,x)=>t+x.im,0));
   const top=(arr,f)=>[...arr].map(x=>({...x,r:x[f]/x.im,v:x[f]})).filter(x=>x.v>0).sort((a,b)=>b.r-a.r||b.v-a.v).slice(0,3);
-  const li=(x,i,lab)=>`<li><span class="tk">${i+1}</span><div><b>${esc(x.n)}</b><small>${esc(x.ar)} · ${x.v} ${lab} / iPhone ${x.im}</small></div><em class="num">${pp(x.r)}</em></li>`;
+  const bot=(arr,f)=>[...arr].map(x=>({...x,r:x[f]/x.im,v:x[f]})).sort((a,b)=>a.r-b.r||b.im-a.im).slice(0,3);
+  const li=(x,i,lab,bd)=>`<li${bd?' class="bd"':''}><span class="tk">${i+1}</span><div><b>${esc(x.n)}</b><small>${esc(x.ar)} · ${x.v} ${lab} / iPhone ${x.im}</small></div><em class="num">${pp(x.r)}</em></li>`;
   const tops=`<section class="card" id="attp"><div class="th" style="margin-bottom:10px"><div><h2>🏆 Top 3 Shop %Attach ในแต่ละ Type Shop <span class="note">— สะสมเดือน · นับเฉพาะสาขาที่ขาย iPhone ≥ ${MIN} เครื่อง (กันค่าเพี้ยนจากฐานเล็ก) · ตามตัวกรองด้านบน</span></h2></div><button class="ib sm" data-shot="attp" data-html2canvas-ignore aria-label="บันทึกภาพส่วนนี้">${CAM}</button></div>
   <div class="atg">${tyOrder.length?tyOrder.map(t=>{const P=top(TY[t],'pm'),W=top(TY[t],'wm');return `<div class="atc"><h3>${esc(t)} <small>${TY[t].length} สาขา</small></h3>
     <p class="ath">AirPods</p><ol class="atl">${P.length?P.map((x,i)=>li(x,i,'AirPods')).join(''):'<li class="mut">ยังไม่มีสาขาที่ขาย AirPods</li>'}</ol>
     <p class="ath w">Apple Watch</p><ol class="atl">${W.length?W.map((x,i)=>li(x,i,'Watch')).join(''):'<li class="mut">ยังไม่มีสาขาที่ขาย Apple Watch</li>'}</ol></div>`}).join(''):'<div class="mut">ยังไม่มีสาขาที่ขาย iPhone ถึงเกณฑ์</div>'}</div></section>`;
+  const bots=`<section class="card" id="attb"><div class="th" style="margin-bottom:10px"><div><h2>⚠️ Bottom 3 Shop %Attach ในแต่ละ Type Shop <span class="note">— สะสมเดือน · %Attach ต่ำสุด (ถ้าเท่ากัน สาขาที่ขาย iPhone มากกว่าอยู่ก่อน) · นับเฉพาะสาขาที่ขาย iPhone ≥ ${MIN} เครื่อง (กันค่าเพี้ยนจากฐานเล็ก) · ตามตัวกรองด้านบน</span></h2></div><button class="ib sm" data-shot="attb" data-html2canvas-ignore aria-label="บันทึกภาพส่วนนี้">${CAM}</button></div>
+  <div class="atg">${tyOrder.length?tyOrder.map(t=>{const P=bot(TY[t],'pm'),W=bot(TY[t],'wm');return `<div class="atc"><h3>${esc(t)} <small>${TY[t].length} สาขา</small></h3>
+    <p class="ath">AirPods</p><ol class="atl">${P.length?P.map((x,i)=>li(x,i,'AirPods',1)).join(''):'<li class="mut">ยังไม่มีสาขาที่ขาย AirPods</li>'}</ol>
+    <p class="ath w">Apple Watch</p><ol class="atl">${W.length?W.map((x,i)=>li(x,i,'Watch',1)).join(''):'<li class="mut">ยังไม่มีสาขาที่ขาย Apple Watch</li>'}</ol></div>`}).join(''):'<div class="mut">ยังไม่มีสาขาที่ขาย iPhone ถึงเกณฑ์</div>'}</div></section>`;
   const L=Object.values(G).filter(g=>g.im||g.pm||g.wm||g.it).sort((a,b)=>b.im-a.im||b.pm-a.pm);
   const lvl={zone:'Region',area:'Area',type:'Type Shop',shop:'Shop'}[lv];
   const row=(g,tot)=>{const aP=r(g.pm,g.im),aW=r(g.wm,g.im);return `<tr${tot?' class="tt"':''}><td class="tn">${tot?'TOTAL':lv==='shop'?esc(g.k):'<b>'+esc(g.k)+'</b>'}</td><td class="num">${fmt(g.it)}</td><td class="num b">${fmt(g.im)}</td>
@@ -484,6 +490,7 @@ function vAttR(){
   return `<section class="card" id="attk"><div class="th" style="margin-bottom:10px"><div><h2>%Attach Rate · AirPods / Apple Watch เทียบ iPhone <span class="note">— %Attach = ชิ้น AirPods (หรือ Apple Watch) ÷ เครื่อง iPhone ที่ขายได้ ในสาขาเดียวกัน ช่วงเดียวกัน · ข้อมูลถึง ${dd.toLocaleDateString('en-GB',{day:'numeric',month:'short'})} ${cut} · ตามตัวกรองด้านบน</span></h2></div><button class="ib sm" data-shot="attk" data-html2canvas-ignore aria-label="บันทึกภาพส่วนนี้">${CAM}</button></div>
   <div class="dwk" style="grid-template-columns:repeat(5,minmax(0,1fr))">${cards}</div></section>
   ${tops}
+  ${bots}
   <section class="card" id="attt"><div class="th" style="margin-bottom:8px"><div><h2>%Attach ราย ${lvl} <span class="note">เรียงตามยอด iPhone สะสม · เดือนก่อน = ช่วงวันที่เดียวกันของเดือนก่อน</span></h2><div class="atlg">สี %Attach เทียบค่าเฉลี่ย Nationwide (AirPods ${pp(nP)} · Watch ${pp(nW)}): <i style="background:rgba(239,68,68,.55)"></i>ต่ำกว่ามาก <i style="background:rgba(239,68,68,.2)"></i>ต่ำกว่าเล็กน้อย <i style="background:rgba(16,185,129,.2)"></i>สูงกว่าเล็กน้อย <i style="background:rgba(16,185,129,.43)"></i>สูงกว่ามาก</div></div>
   <div style="display:flex;gap:8px;align-items:center"><div class="seg atlv">${[['zone','By Region'],['area','By Area'],['type','By Type Shop'],['shop','By Shop']].map(([k,l])=>`<button data-l="${k}" class="${lv===k?'on':''}">${l}</button>`).join('')}</div><button class="ib sm" data-shot="attt" data-html2canvas-ignore aria-label="บันทึกภาพส่วนนี้">${CAM}</button></div></div>
   <div class="tw"${lv==='shop'?' style="max-height:620px"':''}><table class="tvt att"><thead><tr><th rowspan="2" style="text-align:left">${lvl}</th><th colspan="2" class="gh">iPhone</th><th colspan="5" class="gh sepl">AirPods ทุก Model</th><th colspan="5" class="gh sepl">Apple Watch ทุก Model</th></tr>
