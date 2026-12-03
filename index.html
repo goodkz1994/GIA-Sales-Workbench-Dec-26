@@ -520,6 +520,23 @@ function vApp(){
     <div class="tw"><table class="tvt"><thead><tr><th>#</th><th style="text-align:left">Shop</th><th style="text-align:left">Area</th><th style="text-align:left">Type Shop</th><th>APP</th><th>iPhone สะสม</th><th>วันนี้</th><th>สะสม</th><th>Target</th><th>%Ach</th><th class="srt">%RR ▼</th><th>%Attach</th><th>Stock</th></tr></thead>
     <tbody>${L.map((x,i)=>{const v=x[key],r_=rr(v.m,v.t);return `<tr${i<3&&isFinite(r_)?' class="top"':''}><td class="num">${i<3&&isFinite(r_)?`<span class="tvk top">${i+1}</span>`:`<span class="mut">${i+1}</span>`}</td><td class="tn"><b>${esc(x.s.name.replace(/^True Shop /i,''))}</b></td><td class="tn">${esc(x.s.area)}</td><td class="tn">${esc(x.s.type)}</td><td class="num">${x.app}</td><td class="num">${fmt(x.im)}</td><td class="num">${fmt(v.d)}</td><td class="num b">${fmt(v.m)}</td><td class="num">${v.t.toFixed(1)}</td><td class="num">${pp(pr(v.m,v.t))}</td><td class="num b ${rc(r_)}">${pp(r_)}</td><td class="num">${pp(pr(v.m,x.im))}</td><td class="num ${v.st?'':'r'}">${fmt(v.st)}</td></tr>`}).join('')||'<tr><td colspan="13" class="mut">ไม่มีสาขา APP ตามตัวกรอง</td></tr>'}</tbody>
     <tfoot><tr><td></td><td class="tn">TOTAL APP</td><td></td><td></td><td class="num">${GA.app}</td><td class="num">${fmt(GA.im)}</td><td class="num">${fmt(g.d)}</td><td class="num">${fmt(g.m)}</td><td class="num">${g.t.toFixed(1)}</td><td class="num">${pp(pr(g.m,g.t))}</td><td class="num ${rc(rT)}">${pp(rT)}</td><td class="num">${pp(pr(g.m,GA.im))}</td><td class="num">${fmt(g.st)}</td></tr></tfoot></table></div></section>`};
+  const ins=(key,lab,id)=>{const g=GA[key],gn=GN[key],rT=rr(g.m,g.t),rN=rr(gn.m,gn.t),left=D.days-D.day,need=left>0?(g.t-g.m)/left:NaN,cur=g.m/D.day;
+    const L=A.map(x=>{const v=x[key],ttd=v.t*PG;return{x,v,ttd,r:rr(v.m,v.t),gap:ttd-v.m,at:pr(v.m,x.im)}});
+    const ok=L.filter(o=>o.r>=1).length,mid=L.filter(o=>o.r>=.8&&o.r<1).length,low=L.filter(o=>!(o.r>=.8)).length;
+    const weak=L.filter(o=>o.gap>0&&!(o.r>=1)).sort((a,b)=>b.gap-a.gap).slice(0,5);
+    const zero=L.filter(o=>o.v.m<=0);const zs=zero.filter(o=>o.v.st>0),zo=zero.filter(o=>o.v.st<=0);
+    const lowAt=L.filter(o=>o.x.im>=15&&o.at<pr(g.m,g.im)).sort((a,b)=>a.at-b.at).slice(0,3);
+    const oos=L.filter(o=>o.v.st<=0);const bst=[...L].filter(o=>isFinite(o.r)).sort((a,b)=>b.r-a.r).slice(0,3);
+    const nm=o=>esc(o.x.s.name.replace(/^True Shop /i,''));const B=(t,c)=>`<b class="${c||''}">${t}</b>`;
+    const Ls=[];
+    Ls.push(`สาขา APP ทำ ${lab} ได้ ${B(fmt(g.m)+' ชิ้น')} จากเป้า ${fmt(g.t)} · %RR ${B(pp(rT),rc(rT))} เทียบสาขาไม่มี APP ${pp(rN)} (${rT>=rN?B('ดีกว่า '+((rT-rN)*100).toFixed(1)+' pts','g'):B('แย่กว่า '+((rN-rT)*100).toFixed(1)+' pts','r')})`);
+    Ls.push(`ถึงเป้าสะสมแล้ว ${B(ok+' สาขา','g')} · ใกล้ถึง (80–99%) ${B(mid+' สาขา','y')} · ต่ำกว่า 80% ${B(low+' สาขา','r')} จาก ${L.length} สาขา${isFinite(need)?` — ทั้งกลุ่มต้องทำเฉลี่ย ${B(need.toFixed(1)+' ชิ้น/วัน')} ใน ${left} วันที่เหลือ (ตอนนี้ ${cur.toFixed(1)}/วัน)`:''}`);
+    if(weak.length)Ls.push(`🎯 ชี้เป้า — สาขาที่ขาดจากเป้าสะสมมากที่สุด: ${weak.map(o=>`${B(nm(o),'r')} ขาด ${o.gap.toFixed(1)} ชิ้น (%RR ${pp(o.r)}${o.v.st>0?', มีของ '+o.v.st:', <span class="r">ของหมด</span>'})`).join(' · ')}`);
+    if(zero.length)Ls.push(`ยังไม่มียอด ${lab} เลยเดือนนี้ ${B(zero.length+' สาขา','r')}${zs.length?` — มีของแต่ยังไม่ขาย: ${zs.map(o=>`${nm(o)} (Stock ${o.v.st}, iPhone ${o.x.im})`).join(', ')}`:''}${zo.length?` — ไม่มีของ ควรเติม: ${zo.map(nm).join(', ')}`:''}`);
+    if(lowAt.length)Ls.push(`ขาย iPhone ได้มากแต่ %Attach ต่ำกว่าค่าเฉลี่ย APP (${pp(pr(g.m,g.im))}): ${lowAt.map(o=>`${B(nm(o),'y')} iPhone ${o.x.im} · ${lab} ${o.v.m} (${pp(o.at)})`).join(' · ')} → เน้นเสนอขายพ่วงตอนปิดการขาย iPhone`);
+    if(oos.length&&!zo.length)Ls.push(`Stock หมดที่: ${oos.map(nm).join(', ')} — ควรเติมของด่วน`);
+    if(bst.length)Ls.push(`ทำได้ดี: ${bst.map(o=>`${B(nm(o),'g')} ${pp(o.r)}`).join(' · ')} — ใช้เป็นต้นแบบแชร์วิธีขาย`);
+    return `<section class="card" id="${id}"><div class="th" style="margin-bottom:6px"><div><h2>💡 ข้อมูลเชิงลึกสำหรับผู้บริหาร · ${lab} (สาขา APP) <span class="note">สร้างอัตโนมัติ · บิล ${esc(D.lastbill||'')} · ตามตัวกรองด้านบน</span></h2></div><button class="ib sm" data-shot="${id}" data-html2canvas-ignore aria-label="บันทึกภาพส่วนนี้">${CAM}</button></div><ul class="exl">${Ls.map(x=>`<li>${x}</li>`).join('')}</ul></section>`};
   const tf=g=>{const rP=rr(g.p.m,g.p.t),rW=rr(g.w.m,g.w.t);return `<tr><td></td><td class="tn">TOTAL APP</td><td class="num">${g.app}</td><td class="num">${fmt(g.im)}</td><td class="num sepl">${fmt(g.p.d)}</td><td class="num">${fmt(g.p.m)}</td><td class="num">${g.p.t.toFixed(1)}</td><td class="num ${rc(rP)}">${pp(rP)}</td><td class="num">${pp(pr(g.p.m,g.im))}</td><td class="num">${fmt(g.p.st)}</td><td class="num sepl">${fmt(g.w.d)}</td><td class="num">${fmt(g.w.m)}</td><td class="num">${g.w.t.toFixed(1)}</td><td class="num ${rc(rW)}">${pp(rW)}</td><td class="num">${pp(pr(g.w.m,g.im))}</td><td class="num">${fmt(g.w.st)}</td></tr>`};
   const cmpT=`<table class="tvt"><thead><tr><th style="text-align:left">เทียบเฉลี่ยต่อสาขา</th><th>สาขา APP (${GA.n})</th><th>สาขาไม่มี APP (${GN.n})</th></tr></thead><tbody>
     ${cmp('AirPods สะสม / สาขา',(g)=>per(g,g.p.m))}${cmp('AirPods %RR',(g)=>`<span class="${rc(rr(g.p.m,g.p.t))}">${pp(rr(g.p.m,g.p.t))}</span>`)}${cmp('AirPods %Attach',(g)=>pp(pr(g.p.m,g.im)))}
@@ -528,7 +545,9 @@ function vApp(){
   return `<section class="card" id="appk"><div class="th" style="margin-bottom:10px"><div><h2>Performance Apple Watch & AirPods · สาขาที่มี APP Apple <span class="note">— สะสมเดือนถึงบิล ${esc(D.lastbill||'')} · %RR = Actual ÷ เป้าสะสม (Phasing Gadget ${pp(PG)}) · %Attach = ชิ้น ÷ iPhone สะสม</span></h2></div><button class="ib sm" data-shot="appk" data-html2canvas-ignore aria-label="บันทึกภาพส่วนนี้">${CAM}</button></div>
   <div class="dwg" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)"><div class="dwk" style="grid-template-columns:repeat(3,minmax(0,1fr));align-content:start">${cards}</div><div class="tw">${cmpT}</div></div></section>
   ${one('p','AirPods ทุก Model','appp')}
-  ${one('w','Apple Watch ทุก Model','appw')}`;
+  ${ins('p','AirPods','appip')}
+  ${one('w','Apple Watch ทุก Model','appw')}
+  ${ins('w','Apple Watch','appiw')}`;
 }
 function vHot(){
   if(!PROMOS){fetch('promos.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{PROMOS=j;if(S.tab==='hot')render()}).catch(()=>{PROMOS={items:[]};if(S.tab==='hot')render()});return '<div class="load">กำลังโหลดโปรโมชัน…</div>'}
