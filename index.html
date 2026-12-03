@@ -221,6 +221,11 @@ textarea{width:100%;min-height:300px;border:1px solid var(--line);border-radius:
 .hott{margin-bottom:14px}#hotlb{position:fixed;inset:0;background:rgba(15,23,42,.85);display:none;align-items:center;justify-content:center;z-index:100;padding:24px}#hotlb .lbx{position:relative;max-width:96vw;max-height:94vh;display:flex;flex-direction:column;align-items:center;gap:8px}
 #hotlb img{max-width:94vw;max-height:84vh;object-fit:contain;border-radius:8px;background:#fff}.lbt{color:#fff;font-size:14px}.lbt span{opacity:.7;margin-left:8px}.lbc,.lbn{position:absolute;background:rgba(255,255,255,.95);border:0;border-radius:999px;width:40px;height:40px;font-size:20px;cursor:pointer;color:#0F172A}
 .lbc{top:-6px;right:-6px}.lbn{top:45%}.lbn.p{left:-8px}.lbn.n{right:-8px}[data-theme=dark] .hoti{background:#1E293B}
+.dwk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:8px}@media(max-width:900px){.dwk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dwb{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}.dwb small{display:block;color:var(--mut);font-weight:600;font-size:12px}.dwb b{display:block;font-size:24px;margin:2px 0}.dwb b span{font-size:13px;color:var(--mut);font-weight:500}.dwb div{font-weight:700}.dwb em{font-style:normal;color:var(--mut);font-size:11px;font-weight:600;margin-left:4px}.dwb>span{font-size:11.5px}
+.dwg{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px}@media(max-width:1100px){.dwg{grid-template-columns:1fr}}
+.dwc{width:100%;height:auto}.dwc .gl{stroke:var(--line)}.dwc .ax{font-size:10px;fill:var(--mut)}.dwc .bc{fill:#3B82F6}.dwc .bt{fill:#93C5FD}.dwc .pl{stroke:#F97316;stroke-width:2}.dwc .pc{fill:#F97316}
+.tvt tr.tdy td{background:#EFF6FF}[data-theme=dark] .tvt tr.tdy td{background:#172554}.tvt .mut{color:var(--mut)}
 </style>
 </head>
 <body>
@@ -260,6 +265,7 @@ textarea{width:100%;min-height:300px;border:1px solid var(--line);border-radius:
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ICON={
+dwm:'<path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/><path d="M3 7l6-4 6 5 6-4"/>',
 hot:'<path d="M12 3c1 3 4 4.5 4 8.5a4 4 0 0 1-8 0c0-1.6.7-2.7 1.5-3.5.2 1.5 1 2.3 2 2.5-.5-2.5 0-5 .5-7.5z"/><path d="M9 18.5a3 3 0 0 0 6 0"/>',
 overview:'<path d="M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z"/>',
 cat:'<path d="M4 6h16M4 12h16M4 18h10"/>',
@@ -274,7 +280,7 @@ aw:'<rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9 6V2h6v4M9 18v4h
 apa:'<rect x="3" y="10" width="8" height="9" rx="3"/><rect x="13" y="10" width="8" height="9" rx="3"/><path d="M5 10V8a2 2 0 0 1 4 0v2M15 10V8a2 2 0 0 1 4 0v2"/>',
 ap5:'<rect x="6" y="9" width="12" height="11" rx="4"/><path d="M9 9V7a3 3 0 0 1 6 0v2M12 13v2"/>',
 brand:'<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>'};
-const TABS=[['overview','Overview Area'],['cat','Summary By Category'],['ap5','AirPods 5 (WC)'],['apa','AirPods ทุก Model'],['aw','Apple Watch'],['stock','Stock vs Sale Out'],['hot','Hot Promotion']];
+const TABS=[['overview','Overview Area'],['cat','Summary By Category'],['ap5','AirPods 5 (WC)'],['apa','AirPods ทุก Model'],['aw','Apple Watch'],['stock','Stock vs Sale Out'],['dwm','Daily WoW / MoM'],['hot','Hot Promotion']];
 const AK=()=>({apa:'apa',aw:'aw'})[S.tab]||'ap';
 const isFam=()=>['ap5','apa','aw'].includes(S.tab);
 const GRP={ALL:'ALL GIA',G:'G · GADGET',I:'I · IOT',A:'A · ACCESSORIES'};
@@ -380,6 +386,46 @@ const weekOf=day=>D.weeks.findIndex(([a,b])=>day>=a&&day<=b);
 
 /* ---------- render ---------- */
 let PROMOS=null;
+function vDwm(){
+  const X=D.dly;if(!X)return '<div class="card empty">ยังไม่มีข้อมูลรายวัน</div>';
+  const F=S.f,ok=s=>(!F.zone||s.zone===F.zone)&&(!F.area||s.area===F.area)&&(!F.type||s.type===F.type)&&(!F.tier||s.tier===F.tier)&&(!F.shop||String(s.code)===F.shop);
+  const set=new Set(Object.values(SH).filter(ok).map(s=>s.code));
+  const d1=new Date(X.d1+'T00:00:00'),T=Math.round((new Date(X.asof+'T00:00:00')-d1)/864e5);
+  const dt=o=>{const x=new Date(d1);x.setDate(x.getDate()+o);return x};const lm=o=>{const x=dt(o);const y=new Date(x);y.setMonth(y.getMonth()-1);return Math.round((y-d1)/864e5)};
+  const fd=(o,wd)=>dt(o).toLocaleDateString('en-GB',wd?{weekday:'short',day:'numeric',month:'short'}:{day:'numeric',month:'short'});
+  const ch=(a,b)=>{if(!b)return a?'<span class="g">ใหม่</span>':'<span class="mut">–</span>';const v=a/b-1;return `<span class="${v>=0?'g':'r'}">${v>=0?'▲':'▼'} ${pct(Math.abs(v))}</span>`};
+  const sec=(k,label,models)=>{
+    const R=(X[k]||[]).filter(r=>set.has(r[0]));const Q={},C={},QM={},CM={};
+    for(const[sh,o,mi,q,qc]of R){Q[o]=(Q[o]||0)+q;C[o]=(C[o]||0)+qc;const a=QM[mi]||(QM[mi]={}),b=CM[mi]||(CM[mi]={});a[o]=(a[o]||0)+q;b[o]=(b[o]||0)+qc}
+    const g=(M,o)=>M[o]||0;
+    const lmT=lm(T),mtd=Array.from({length:T+1},(_,i)=>g(Q,i)).reduce((a,b)=>a+b,0);
+    const pmtd=Array.from({length:T},(_,i)=>g(Q,lm(i))).reduce((a,b)=>a+b,0)+g(C,lmT);
+    const wtdS=Math.max(0,T-6);
+    const k4=[[`วันนี้ (ถึง ${X.cut})`,g(Q,T),`vs ${fd(T-7,1)} ถึง ${X.cut}: ${g(C,T-7)}`,ch(g(Q,T),g(C,T-7)),'WoW'],
+      ['วันนี้ เทียบเดือนก่อน',g(Q,T),`vs ${fd(lmT)} ถึง ${X.cut}: ${g(C,lmT)}`,ch(g(Q,T),g(C,lmT)),'MoM'],
+      [`สะสมเดือน (1–${T+1})`,mtd,`vs ช่วงเดียวกันเดือนก่อน: ${pmtd}`,ch(mtd,pmtd),'MoM'],
+      ['7 วันล่าสุด',Array.from({length:7},(_,i)=>g(Q,T-i)-(i===0?0:0)).reduce((a,b)=>a+b,0),`vs 7 วันก่อนหน้า: ${Array.from({length:7},(_,i)=>i===0?g(C,T-7):g(Q,T-7-i)).reduce((a,b)=>a+b,0)}`,ch(Array.from({length:7},(_,i)=>g(Q,T-i)).reduce((a,b)=>a+b,0),Array.from({length:7},(_,i)=>i===0?g(C,T-7):g(Q,T-7-i)).reduce((a,b)=>a+b,0)),'WoW']];
+    // chart
+    const days=31,cur=Array.from({length:T+1},(_,i)=>g(Q,i)),prv=Array.from({length:days},(_,i)=>{const o=lm(i);return o<0&&dt(o).getMonth()===dt(lm(0)).getMonth()?g(Q,o):null});
+    const mx=Math.max(1,...cur,...prv.filter(v=>v!=null)),W=760,H=180,pl=28,bw=(W-pl)/days;
+    const y=v=>H-18-(v/mx)*(H-34);
+    const svg=`<svg viewBox="0 0 ${W} ${H}" class="dwc" role="img" aria-label="${esc(label)} รายวันเทียบเดือนก่อน">${[0,.5,1].map(t=>`<line x1="${pl}" x2="${W}" y1="${y(mx*t)}" y2="${y(mx*t)}" class="gl"/><text x="${pl-4}" y="${y(mx*t)+4}" text-anchor="end" class="ax">${Math.round(mx*t)}</text>`).join('')}
+      ${cur.map((v,i)=>`<rect x="${pl+i*bw+2}" y="${y(v)}" width="${bw-4}" height="${H-18-y(v)}" rx="2" class="${i===T?'bt':'bc'}"><title>${fd(i,1)}: ${v}${i===T?' (ถึง '+X.cut+')':''}</title></rect>`).join('')}
+      <polyline fill="none" class="pl" points="${prv.map((v,i)=>v==null?'':`${pl+i*bw+bw/2},${y(v)}`).filter(Boolean).join(' ')}"/>
+      ${prv.map((v,i)=>v==null?'':`<circle cx="${pl+i*bw+bw/2}" cy="${y(v)}" r="2.5" class="pc"><title>${fd(lm(i),1)}: ${v}</title></circle>`).join('')}
+      ${Array.from({length:days},(_,i)=>i%2===0?`<text x="${pl+i*bw+bw/2}" y="${H-4}" text-anchor="middle" class="ax">${i+1}</text>`:'').join('')}</svg>`;
+    const rows=Array.from({length:T+1},(_,j)=>T-j).map(o=>{const t=o===T,a=g(Q,o),w=t?g(C,o-7):g(Q,o-7),l=t?g(C,lm(o)):g(Q,lm(o));
+      return `<tr${t?' class="tdy"':''}><td class="tn">${fd(o,1)}${t?` <small class="mut">(ถึง ${X.cut})</small>`:''}</td><td class="num b">${a}</td><td class="num">${w} <small class="mut">${fd(o-7)}</small></td><td class="num">${ch(a,w)}</td><td class="num">${l} <small class="mut">${fd(lm(o))}</small></td><td class="num">${ch(a,l)}</td></tr>`}).join('');
+    const mrows=models.map((mn,mi)=>{const A=QM[mi]||{},B=CM[mi]||{};const td=A[T]||0,lw=B[T-7]||0,mt=Array.from({length:T+1},(_,i)=>A[i]||0).reduce((a,b)=>a+b,0),pm=Array.from({length:T},(_,i)=>A[lm(i)]||0).reduce((a,b)=>a+b,0)+(B[lmT]||0);
+      return (td||lw||mt||pm)?`<tr><td class="tn"><b>${esc(mn)}</b></td><td class="num b">${td}</td><td class="num">${lw}</td><td class="num">${ch(td,lw)}</td><td class="num b">${mt}</td><td class="num">${pm}</td><td class="num">${ch(mt,pm)}</td></tr>`:''}).join('');
+    const id='dw'+k;
+    return `<section class="card" id="${id}"><div class="th" style="margin-bottom:10px"><div><h2>${esc(label)} <span class="note">— Daily WoW / MoM (ชิ้น) · ตามตัวกรอง Zone / Area / Type Shop / Shop · วันนี้เทียบที่เวลาเดียวกัน (${X.cut})</span></h2></div><button class="ib sm" data-shot="${id}" data-html2canvas-ignore aria-label="บันทึกภาพส่วนนี้">${CAM}</button></div>
+    <div class="dwk">${k4.map(([l,v,sub,c,t])=>`<div class="dwb"><small>${l}</small><b class="num">${v} <span>ชิ้น</span></b><div class="num">${c} <em>${t}</em></div><span class="mut">${sub}</span></div>`).join('')}</div>
+    <div class="dwg"><div><p class="ct" style="margin:6px 0">รายวัน ${dt(0).toLocaleDateString('en-GB',{month:'short'})} (แท่ง) เทียบ ${dt(lm(0)).toLocaleDateString('en-GB',{month:'short'})} (เส้น) ตามวันที่</p>${svg}
+      <p class="ct" style="margin:14px 0 6px">แยกตามรุ่น</p><div class="tw"><table class="tvt"><thead><tr><th style="text-align:left">Model</th><th>วันนี้</th><th>${fd(T-7)}</th><th>%WoW</th><th>สะสมเดือน</th><th>เดือนก่อน (ช่วงเดียวกัน)</th><th>%MoM</th></tr></thead><tbody>${mrows}</tbody></table></div></div>
+    <div><p class="ct" style="margin:6px 0">รายวัน</p><div class="tw" style="max-height:470px"><table class="tvt"><thead><tr><th style="text-align:left">วันที่</th><th>Actual</th><th>สัปดาห์ก่อน</th><th>%WoW</th><th>เดือนก่อน</th><th>%MoM</th></tr></thead><tbody>${rows}</tbody></table></div></div></div></section>`};
+  return sec('aw','Apple Watch ทุก Model',D.aw.models)+sec('apa','AirPods ทุก Model',D.apa.models);
+}
 function vHot(){
   if(!PROMOS){fetch('promos.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{PROMOS=j;if(S.tab==='hot')render()}).catch(()=>{PROMOS={items:[]};if(S.tab==='hot')render()});return '<div class="load">กำลังโหลดโปรโมชัน…</div>'}
   const P=PROMOS,it=P.items||[],tags=[...new Set(it.map(x=>x.tag).filter(Boolean))];const ft=S.hotTag||'';const L=ft?it.filter(x=>x.tag===ft):it;
@@ -396,7 +442,7 @@ function hotBox(i){const it=PROMOS.items;i=(i+it.length)%it.length;let b=$('#hot
 function render(){syncChrome();const v=$('#view-out');if(S.tab==='hot'){v.innerHTML=vHot();v.querySelectorAll('[data-ht]').forEach(b=>b.onclick=()=>{S.hotTag=b.dataset.ht;render()});v.querySelectorAll('[data-hi]').forEach(f=>f.onclick=()=>hotBox(+f.dataset.hi));return}const rs=filtered();
   if(!rs.length&&!isFam()){v.innerHTML='<div class="card empty">ไม่มีข้อมูลตามตัวกรองนี้ — ลองกด Clear Filters</div>';return}
   {const T=group(rs,()=>1)[1];PHNOW=T&&T.ta?T.pa/T.ta:0}
-  const fn={stock:vStock,ap5:vAp5,apa:vAp5,aw:vAp5,overview:vOverview,cat:vCat,brand:vBrand,rank:vRank,daily:vDaily,staff:vStaff,focus:vFocus,att:vAtt,promo:vPromo}[S.tab];
+  const fn={dwm:vDwm,stock:vStock,ap5:vAp5,apa:vAp5,aw:vAp5,overview:vOverview,cat:vCat,brand:vBrand,rank:vRank,daily:vDaily,staff:vStaff,focus:vFocus,att:vAtt,promo:vPromo}[S.tab];
   v.innerHTML=fn(rs);addShots();bindTable();bindStock();drawTrends();if(S.tab==='daily')drawTrend(rs);
 }
 function kpis(rs){
