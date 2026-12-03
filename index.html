@@ -221,9 +221,9 @@ textarea{width:100%;min-height:300px;border:1px solid var(--line);border-radius:
 .hott{margin-bottom:14px}#hotlb{position:fixed;inset:0;background:rgba(15,23,42,.85);display:none;align-items:center;justify-content:center;z-index:100;padding:24px}#hotlb .lbx{position:relative;max-width:96vw;max-height:94vh;display:flex;flex-direction:column;align-items:center;gap:8px}
 #hotlb img{max-width:94vw;max-height:84vh;object-fit:contain;border-radius:8px;background:#fff}.lbt{color:#fff;font-size:14px}.lbt span{opacity:.7;margin-left:8px}.lbc,.lbn{position:absolute;background:rgba(255,255,255,.95);border:0;border-radius:999px;width:40px;height:40px;font-size:20px;cursor:pointer;color:#0F172A}
 .lbc{top:-6px;right:-6px}.lbn{top:45%}.lbn.p{left:-8px}.lbn.n{right:-8px}[data-theme=dark] .hoti{background:#1E293B}
-.dwk{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-bottom:8px}@media(max-width:900px){.dwk{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.dwk{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;margin-bottom:8px}@media(max-width:1200px){.dwk{grid-template-columns:repeat(3,minmax(0,1fr))}}@media(max-width:700px){.dwk{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .dwb{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:var(--card)}.dwb small{display:block;color:var(--mut);font-weight:600;font-size:12px}.dwb b{display:block;font-size:24px;margin:2px 0}.dwb b span{font-size:13px;color:var(--mut);font-weight:500}.dwb div{font-weight:700}.dwb em{font-style:normal;color:var(--mut);font-size:11px;font-weight:600;margin-left:4px}.dwb>span{font-size:11.5px}
-.dwg{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:18px}@media(max-width:1100px){.dwg{grid-template-columns:1fr}}
+.dwg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px}@media(max-width:1100px){.dwg{grid-template-columns:1fr}}
 .dwc{width:100%;height:auto}.dwc .gl{stroke:var(--line)}.dwc .ax{font-size:10px;fill:var(--mut)}.dwc .bc{fill:#3B82F6}.dwc .bt{fill:#93C5FD}.dwc .pl{stroke:#F97316;stroke-width:2}.dwc .pc{fill:#F97316}
 .tvt tr.tdy td{background:#EFF6FF}[data-theme=dark] .tvt tr.tdy td{background:#172554}.tvt .mut{color:var(--mut)}
 </style>
@@ -394,7 +394,10 @@ function vDwm(){
   const dt=o=>{const x=new Date(d1);x.setDate(x.getDate()+o);return x};const lm=o=>{const x=dt(o);const y=new Date(x);y.setMonth(y.getMonth()-1);return Math.round((y-d1)/864e5)};
   const fd=(o,wd)=>dt(o).toLocaleDateString('en-GB',wd?{weekday:'short',day:'numeric',month:'short'}:{day:'numeric',month:'short'});
   const ch=(a,b)=>{if(!b)return a?'<span class="g">ใหม่</span>':'<span class="mut">–</span>';const v=a/b-1;return `<span class="${v>=0?'g':'r'}">${v>=0?'▲':'▼'} ${pct(Math.abs(v))}</span>`};
+  const dayT=(tt,o)=>{const dd=dt(o).getDate(),w=D.weeks.findIndex(([a,b])=>dd>=a&&dd<=b);if(w<0)return 0;const[a,b]=D.weeks[w];return tt*D.phase.G[w]/(b-a+1)};
+  const ac=v=>isFinite(v)?`<span class="${v>=1?'g':v>=.8?'y':'r'}">${pct(v)}</span>`:'<span class="mut">–</span>';
   const sec=(k,label,models)=>{
+    const TG=D[k].tgt||{},tgS=sh=>(TG[sh]||[0])[0],tt=[...set].reduce((a,sh)=>a+tgS(sh),0),tdT=dayT(tt,T),ttd=Array.from({length:T+1},(_,i)=>dayT(tt,i)).reduce((a,b)=>a+b,0);
     const R=(X[k]||[]).filter(r=>set.has(r[0]));const Q={},C={},QM={},CM={};
     for(const[sh,o,mi,q,qc]of R){Q[o]=(Q[o]||0)+q;C[o]=(C[o]||0)+qc;const a=QM[mi]||(QM[mi]={}),b=CM[mi]||(CM[mi]={});a[o]=(a[o]||0)+q;b[o]=(b[o]||0)+qc}
     const g=(M,o)=>M[o]||0;
@@ -404,7 +407,9 @@ function vDwm(){
     const k4=[[`วันนี้ (ถึง ${X.cut})`,g(Q,T),`vs ${fd(T-7,1)} ถึง ${X.cut}: ${g(C,T-7)}`,ch(g(Q,T),g(C,T-7)),'WoW'],
       ['วันนี้ เทียบเดือนก่อน',g(Q,T),`vs ${fd(lmT)} ถึง ${X.cut}: ${g(C,lmT)}`,ch(g(Q,T),g(C,lmT)),'MoM'],
       [`สะสมเดือน (1–${T+1})`,mtd,`vs ช่วงเดียวกันเดือนก่อน: ${pmtd}`,ch(mtd,pmtd),'MoM'],
-      ['7 วันล่าสุด',Array.from({length:7},(_,i)=>g(Q,T-i)-(i===0?0:0)).reduce((a,b)=>a+b,0),`vs 7 วันก่อนหน้า: ${Array.from({length:7},(_,i)=>i===0?g(C,T-7):g(Q,T-7-i)).reduce((a,b)=>a+b,0)}`,ch(Array.from({length:7},(_,i)=>g(Q,T-i)).reduce((a,b)=>a+b,0),Array.from({length:7},(_,i)=>i===0?g(C,T-7):g(Q,T-7-i)).reduce((a,b)=>a+b,0)),'WoW']];
+      ['7 วันล่าสุด',Array.from({length:7},(_,i)=>g(Q,T-i)-(i===0?0:0)).reduce((a,b)=>a+b,0),`vs 7 วันก่อนหน้า: ${Array.from({length:7},(_,i)=>i===0?g(C,T-7):g(Q,T-7-i)).reduce((a,b)=>a+b,0)}`,ch(Array.from({length:7},(_,i)=>g(Q,T-i)).reduce((a,b)=>a+b,0),Array.from({length:7},(_,i)=>i===0?g(C,T-7):g(Q,T-7-i)).reduce((a,b)=>a+b,0)),'WoW'],
+      ['%Ach วันนี้',g(Q,T),`เป้าวันนี้ ${tdT.toFixed(1)} ชิ้น (ถึง ${X.cut})`,ac(g(Q,T)/tdT),'ACH'],
+      ['%Ach เดือน',mtd,`เป้าเดือน ${Math.round(tt)} · %RR เทียบเป้าสะสม ${ttd.toFixed(1)}`,`${pct(mtd/tt)} <em>ACH</em> · ${ac(mtd/ttd)}`,'RR']];
     // chart
     const days=31,cur=Array.from({length:T+1},(_,i)=>g(Q,i)),prv=Array.from({length:days},(_,i)=>{const o=lm(i);return o<0&&dt(o).getMonth()===dt(lm(0)).getMonth()?g(Q,o):null});
     const mx=Math.max(1,...cur,...prv.filter(v=>v!=null)),W=760,H=180,pl=28,bw=(W-pl)/days;
@@ -415,24 +420,25 @@ function vDwm(){
       ${prv.map((v,i)=>v==null?'':`<circle cx="${pl+i*bw+bw/2}" cy="${y(v)}" r="2.5" class="pc"><title>${fd(lm(i),1)}: ${v}</title></circle>`).join('')}
       ${Array.from({length:days},(_,i)=>i%2===0?`<text x="${pl+i*bw+bw/2}" y="${H-4}" text-anchor="middle" class="ax">${i+1}</text>`:'').join('')}</svg>`;
     const rows=Array.from({length:T+1},(_,j)=>T-j).map(o=>{const t=o===T,a=g(Q,o),w=t?g(C,o-7):g(Q,o-7),l=t?g(C,lm(o)):g(Q,lm(o));
-      return `<tr${t?' class="tdy"':''}><td class="tn">${fd(o,1)}${t?` <small class="mut">(ถึง ${X.cut})</small>`:''}</td><td class="num b">${a}</td><td class="num">${w} <small class="mut">${fd(o-7)}</small></td><td class="num">${ch(a,w)}</td><td class="num">${l} <small class="mut">${fd(lm(o))}</small></td><td class="num">${ch(a,l)}</td></tr>`}).join('');
+      const dT=dayT(tt,o);return `<tr${t?' class="tdy"':''}><td class="tn">${fd(o,1)}${t?` <small class="mut">(ถึง ${X.cut})</small>`:''}</td><td class="num b">${a}</td><td class="num">${dT.toFixed(1)}</td><td class="num">${ac(a/dT)}</td><td class="num">${w} <small class="mut">${fd(o-7)}</small></td><td class="num">${ch(a,w)}</td><td class="num">${l} <small class="mut">${fd(lm(o))}</small></td><td class="num">${ch(a,l)}</td></tr>`}).join('');
     const mrows=models.map((mn,mi)=>{const A=QM[mi]||{},B=CM[mi]||{};const td=A[T]||0,lw=B[T-7]||0,mt=Array.from({length:T+1},(_,i)=>A[i]||0).reduce((a,b)=>a+b,0),pm=Array.from({length:T},(_,i)=>A[lm(i)]||0).reduce((a,b)=>a+b,0)+(B[lmT]||0);
       return (td||lw||mt||pm)?`<tr><td class="tn"><b>${esc(mn)}</b></td><td class="num b">${td}</td><td class="num">${lw}</td><td class="num">${ch(td,lw)}</td><td class="num b">${mt}</td><td class="num">${pm}</td><td class="num">${ch(mt,pm)}</td></tr>`:''}).join('');
     const id='dw'+k,lv=S.dwLv||'zone',KF={zone:s=>s.zone,area:s=>s.area,type:s=>s.type,shop:s=>s.name.replace(/^True Shop /i,'')};
-    const G={};for(const[sh,o,mi,q,qc]of R){const s=SH[sh];if(!s)continue;const kk=KF[lv](s);const x=G[kk]||(G[kk]={k:kk,td:0,lw:0,lm:0,mt:0,pm:0});
+    const G={};for(const[sh,o,mi,q,qc]of R){const s=SH[sh];if(!s)continue;const kk=KF[lv](s);const x=G[kk]||(G[kk]={k:kk,td:0,lw:0,lm:0,mt:0,pm:0,tg:0,sh:new Set()});if(!x.sh.has(sh)){x.sh.add(sh)}
       if(o===T)x.td+=q;if(o===T-7)x.lw+=qc;if(o===lmT){x.lm+=qc;x.pm+=qc}if(o>=0&&o<=T)x.mt+=q;if(o<0&&o!==lmT){for(let i=0;i<T;i++)if(lm(i)===o){x.pm+=q;break}}}
-    const GL=Object.values(G).filter(x=>x.td||x.lw||x.lm||x.mt||x.pm).sort((a,b)=>b.mt-a.mt||b.td-a.td);
-    const GT=GL.reduce((t,x)=>{for(const f of['td','lw','lm','mt','pm'])t[f]+=x[f];return t},{td:0,lw:0,lm:0,mt:0,pm:0});
+    for(const sh of set){const s=SH[sh];if(!s||!tgS(sh))continue;const kk=KF[lv](s);const x=G[kk]||(G[kk]={k:kk,td:0,lw:0,lm:0,mt:0,pm:0,tg:0,sh:new Set()});x.tg+=tgS(sh)}
+    const GL=Object.values(G).filter(x=>x.td||x.lw||x.lm||x.mt||x.pm||x.tg).sort((a,b)=>b.mt-a.mt||b.td-a.td);
+    const GT=GL.reduce((t,x)=>{for(const f of['td','lw','lm','mt','pm','tg'])t[f]+=x[f];return t},{td:0,lw:0,lm:0,mt:0,pm:0,tg:0});const fr=tt?ttd/tt:0,fd1=tt?tdT/tt:0;
     const lvl={zone:'Region',area:'Area',type:'Type Shop',shop:'Shop'}[lv];
     const dimT=`<div class="th" style="margin:16px 0 8px"><p class="ct" style="margin:0">เทียบราย ${lvl} <span class="note">เรียงตามสะสมเดือน</span></p><div class="seg dwlv">${[['zone','By Region'],['area','By Area'],['type','By Type Shop'],['shop','By Shop']].map(([kk,l])=>`<button data-l="${kk}" class="${lv===kk?'on':''}">${l}</button>`).join('')}</div></div>
-    <div class="tw"${lv==='shop'?' style="max-height:520px"':''}><table class="tvt"><thead><tr><th style="text-align:left">${lvl}</th><th>วันนี้</th><th>${fd(T-7)}</th><th>%WoW</th><th>${fd(lmT)}</th><th>%MoM วัน</th><th>สะสมเดือน</th><th>เดือนก่อน (ช่วงเดียวกัน)</th><th>%MoM สะสม</th></tr></thead>
-    <tbody>${GL.map(x=>`<tr><td class="tn">${lv==='shop'?esc(x.k):'<b>'+esc(x.k)+'</b>'}</td><td class="num b">${x.td}</td><td class="num">${x.lw}</td><td class="num">${ch(x.td,x.lw)}</td><td class="num">${x.lm}</td><td class="num">${ch(x.td,x.lm)}</td><td class="num b">${x.mt}</td><td class="num">${x.pm}</td><td class="num">${ch(x.mt,x.pm)}</td></tr>`).join('')}</tbody>
-    <tfoot><tr><td class="tn">TOTAL</td><td class="num">${GT.td}</td><td class="num">${GT.lw}</td><td class="num">${ch(GT.td,GT.lw)}</td><td class="num">${GT.lm}</td><td class="num">${ch(GT.td,GT.lm)}</td><td class="num">${GT.mt}</td><td class="num">${GT.pm}</td><td class="num">${ch(GT.mt,GT.pm)}</td></tr></tfoot></table></div>`;
+    <div class="tw"${lv==='shop'?' style="max-height:520px"':''}><table class="tvt"><thead><tr><th style="text-align:left">${lvl}</th><th>วันนี้</th><th>${fd(T-7)}</th><th>%WoW</th><th>${fd(lmT)}</th><th>%MoM วัน</th><th>%Ach วันนี้</th><th>สะสมเดือน</th><th>Target เดือน</th><th>%Ach เดือน</th><th>%RR</th><th>เดือนก่อน (ช่วงเดียวกัน)</th><th>%MoM สะสม</th></tr></thead>
+    <tbody>${GL.map(x=>`<tr><td class="tn">${lv==='shop'?esc(x.k):'<b>'+esc(x.k)+'</b>'}</td><td class="num b">${x.td}</td><td class="num">${x.lw}</td><td class="num">${ch(x.td,x.lw)}</td><td class="num">${x.lm}</td><td class="num">${ch(x.td,x.lm)}</td><td class="num">${ac(x.td/(x.tg*fd1))}</td><td class="num b">${x.mt}</td><td class="num">${x.tg?x.tg.toFixed(1):'–'}</td><td class="num">${pct(x.mt/x.tg)}</td><td class="num">${ac(x.mt/(x.tg*fr))}</td><td class="num">${x.pm}</td><td class="num">${ch(x.mt,x.pm)}</td></tr>`).join('')}</tbody>
+    <tfoot><tr><td class="tn">TOTAL</td><td class="num">${GT.td}</td><td class="num">${GT.lw}</td><td class="num">${ch(GT.td,GT.lw)}</td><td class="num">${GT.lm}</td><td class="num">${ch(GT.td,GT.lm)}</td><td class="num">${ac(GT.td/(GT.tg*fd1))}</td><td class="num">${GT.mt}</td><td class="num">${GT.tg.toFixed(1)}</td><td class="num">${pct(GT.mt/GT.tg)}</td><td class="num">${ac(GT.mt/(GT.tg*fr))}</td><td class="num">${GT.pm}</td><td class="num">${ch(GT.mt,GT.pm)}</td></tr></tfoot></table></div>`;
     return `<section class="card" id="${id}"><div class="th" style="margin-bottom:10px"><div><h2>${esc(label)} <span class="note">— Daily WoW / MoM (ชิ้น) · ตามตัวกรอง Zone / Area / Type Shop / Shop · วันนี้เทียบที่เวลาเดียวกัน (${X.cut})</span></h2></div><button class="ib sm" data-shot="${id}" data-html2canvas-ignore aria-label="บันทึกภาพส่วนนี้">${CAM}</button></div>
     <div class="dwk">${k4.map(([l,v,sub,c,t])=>`<div class="dwb"><small>${l}</small><b class="num">${v} <span>ชิ้น</span></b><div class="num">${c} <em>${t}</em></div><span class="mut">${sub}</span></div>`).join('')}</div>
     <div class="dwg"><div><p class="ct" style="margin:6px 0">รายวัน ${dt(0).toLocaleDateString('en-GB',{month:'short'})} (แท่ง) เทียบ ${dt(lm(0)).toLocaleDateString('en-GB',{month:'short'})} (เส้น) ตามวันที่</p>${svg}
       <p class="ct" style="margin:14px 0 6px">แยกตามรุ่น</p><div class="tw"><table class="tvt"><thead><tr><th style="text-align:left">Model</th><th>วันนี้</th><th>${fd(T-7)}</th><th>%WoW</th><th>สะสมเดือน</th><th>เดือนก่อน (ช่วงเดียวกัน)</th><th>%MoM</th></tr></thead><tbody>${mrows}</tbody></table></div></div>
-    <div><p class="ct" style="margin:6px 0">รายวัน</p><div class="tw" style="max-height:470px"><table class="tvt"><thead><tr><th style="text-align:left">วันที่</th><th>Actual</th><th>สัปดาห์ก่อน</th><th>%WoW</th><th>เดือนก่อน</th><th>%MoM</th></tr></thead><tbody>${rows}</tbody></table></div></div></div>${dimT}</section>`};
+    <div><p class="ct" style="margin:6px 0">รายวัน</p><div class="tw" style="max-height:470px"><table class="tvt"><thead><tr><th style="text-align:left">วันที่</th><th>Actual</th><th>Target</th><th>%Ach</th><th>สัปดาห์ก่อน</th><th>%WoW</th><th>เดือนก่อน</th><th>%MoM</th></tr></thead><tbody>${rows}</tbody></table></div></div></div>${dimT}</section>`};
   return sec('aw','Apple Watch ทุก Model',D.aw.models)+sec('apa','AirPods ทุก Model',D.apa.models);
 }
 function vHot(){
