@@ -226,6 +226,7 @@ textarea{width:100%;min-height:300px;border:1px solid var(--line);border-radius:
 .dwg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:18px}@media(max-width:1100px){.dwg{grid-template-columns:1fr}}
 .dwc{width:100%;height:auto}.dwc .gl{stroke:var(--line)}.dwc .ax{font-size:10px;fill:var(--mut)}.dwc .bc{fill:#3B82F6}.dwc .bt{fill:#93C5FD}.dwc .pl{stroke:#F97316;stroke-width:2}.dwc .pc{fill:#F97316}
 .tvt tr.tdy td{background:#EFF6FF}[data-theme=dark] .tvt tr.tdy td{background:#172554}.tvt .mut{color:var(--mut)}
+.tvt.att th.gh{text-align:center;background:#E0E7FF}.tvt.att .sepl{border-left:2px solid #CBD5E1}[data-theme=dark] .tvt.att th.gh{background:#1E3A8A}
 </style>
 </head>
 <body>
@@ -265,6 +266,7 @@ textarea{width:100%;min-height:300px;border:1px solid var(--line);border-radius:
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ICON={
+attr:'<circle cx="8" cy="12" r="4"/><circle cx="16" cy="12" r="4"/>',
 dwm:'<path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/><path d="M3 7l6-4 6 5 6-4"/>',
 hot:'<path d="M12 3c1 3 4 4.5 4 8.5a4 4 0 0 1-8 0c0-1.6.7-2.7 1.5-3.5.2 1.5 1 2.3 2 2.5-.5-2.5 0-5 .5-7.5z"/><path d="M9 18.5a3 3 0 0 0 6 0"/>',
 overview:'<path d="M3 3h8v8H3zM13 3h8v5h-8zM13 10h8v11h-8zM3 13h8v8H3z"/>',
@@ -280,7 +282,7 @@ aw:'<rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9 6V2h6v4M9 18v4h
 apa:'<rect x="3" y="10" width="8" height="9" rx="3"/><rect x="13" y="10" width="8" height="9" rx="3"/><path d="M5 10V8a2 2 0 0 1 4 0v2M15 10V8a2 2 0 0 1 4 0v2"/>',
 ap5:'<rect x="6" y="9" width="12" height="11" rx="4"/><path d="M9 9V7a3 3 0 0 1 6 0v2M12 13v2"/>',
 brand:'<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>'};
-const TABS=[['overview','Overview Area'],['cat','Summary By Category'],['ap5','AirPods 5 (WC)'],['apa','AirPods ทุก Model'],['aw','Apple Watch'],['stock','Stock vs Sale Out'],['dwm','Daily WoW / MoM'],['hot','Hot Promotion']];
+const TABS=[['overview','Overview Area'],['cat','Summary By Category'],['ap5','AirPods 5 (WC)'],['apa','AirPods ทุก Model'],['aw','Apple Watch'],['stock','Stock vs Sale Out'],['dwm','Daily WoW / MoM'],['attr','%Attach Rate'],['hot','Hot Promotion']];
 const AK=()=>({apa:'apa',aw:'aw'})[S.tab]||'ap';
 const isFam=()=>['ap5','apa','aw'].includes(S.tab);
 const GRP={ALL:'ALL GIA',G:'G · GADGET',I:'I · IOT',A:'A · ACCESSORIES'};
@@ -443,6 +445,37 @@ function vDwm(){
     <div><p class="ct" style="margin:6px 0">รายวัน</p><div class="tw" style="max-height:470px"><table class="tvt"><thead><tr><th style="text-align:left">วันที่</th><th>Actual</th><th>Target</th><th>%Ach</th><th>สัปดาห์ก่อน</th><th>%WoW</th><th>เดือนก่อน</th><th>%MoM</th></tr></thead><tbody>${rows}</tbody><tfoot><tr><td class="tn">TOTAL (1–${T+1})</td><td class="num">${mtd}</td><td class="num">${ttd.toFixed(1)}</td><td class="num">${ac(mtd/ttd)}</td><td class="num">${lwS}</td><td class="num">${ch(mtd,lwS)}</td><td class="num">${pmtd}</td><td class="num">${ch(mtd,pmtd)}</td></tr></tfoot></table></div></div></div>${dimT}</section>`};
   return sec('aw','Apple Watch ทุก Model',D.aw.models)+sec('apa','AirPods ทุก Model',D.apa.models);
 }
+function vAttR(){
+  const A=D.att;if(!A)return '<div class="card empty">ยังไม่มีข้อมูล Attach Rate</div>';
+  const F=S.f,ok=s=>(!F.zone||s.zone===F.zone)&&(!F.area||s.area===F.area)&&(!F.type||s.type===F.type)&&(!F.tier||s.tier===F.tier)&&(!F.shop||String(s.code)===F.shop);
+  const shops=Object.values(SH).filter(ok);const lv=S.atLv||'zone',KF={zone:s=>s.zone,area:s=>s.area,type:s=>s.type,shop:s=>s.name.replace(/^True Shop /i,'')};
+  const F_=['it','im','ipm','ipt','ilw','pt','pm','ppm','ppt','plw','wt','wm','wpm','wpt','wlw'];
+  const G={},T=Object.fromEntries(F_.map(f=>[f,0]));
+  for(const s of shops){const a=A[s.code];if(!a)continue;const k=KF[lv](s);const g=G[k]||(G[k]=Object.assign({k},Object.fromEntries(F_.map(f=>[f,0]))));for(const f of F_){g[f]+=a[f]||0;T[f]+=a[f]||0}}
+  const r=(a,b)=>b>0?a/b:NaN,pp=v=>isFinite(v)?(v*100).toFixed(1)+'%':'–';
+  const dp=(a,b)=>{if(!isFinite(a)||!isFinite(b))return '<span class="mut">–</span>';const d=(a-b)*100;return `<span class="${d>=0?'g':'r'}">${d>=0?'▲':'▼'} ${Math.abs(d).toFixed(1)} pts</span>`};
+  const hc=(v,base)=>{if(!isFinite(v))return '';const x=Math.min(1,v/(base*2||1));return `background:rgba(59,130,246,${(.06+x*.32).toFixed(2)})`};
+  const bP=r(T.pm,T.im),bW=r(T.wm,T.im);
+  const dd=new Date(D.dly.asof+'T00:00:00'),cut=D.dly.cut;
+  const card=(l,v,sub,c)=>`<div class="dwb"><small>${l}</small><b class="num">${v}</b><div class="num">${c}</div><span class="mut">${sub}</span></div>`;
+  const cards=[card('iPhone สะสมเดือน',fmt(T.im)+' <span>เครื่อง</span>',`วันนี้ ${fmt(T.it)} · เดือนก่อนช่วงเดียวกัน ${fmt(T.ipm)}`,`<span class="${T.im>=T.ipm?'g':'r'}">${T.ipm?(T.im>=T.ipm?'▲ ':'▼ ')+pct(Math.abs(T.im/T.ipm-1)):''}</span> <em>MoM</em>`),
+    card('%Attach AirPods (เดือน)',pp(bP),`AirPods ${fmt(T.pm)} ÷ iPhone ${fmt(T.im)} · เดือนก่อน ${pp(r(T.ppm,T.ipm))}`,dp(bP,r(T.ppm,T.ipm))+' <em>vs เดือนก่อน</em>'),
+    card('%Attach Apple Watch (เดือน)',pp(bW),`Watch ${fmt(T.wm)} ÷ iPhone ${fmt(T.im)} · เดือนก่อน ${pp(r(T.wpm,T.ipm))}`,dp(bW,r(T.wpm,T.ipm))+' <em>vs เดือนก่อน</em>'),
+    card(`%Attach AirPods วันนี้ (ถึง ${cut})`,pp(r(T.pt,T.it)),`${fmt(T.pt)} ÷ ${fmt(T.it)} · สัปดาห์ก่อน ${pp(r(T.plw,T.ilw))}`,dp(r(T.pt,T.it),r(T.plw,T.ilw))+' <em>WoW</em>'),
+    card(`%Attach Watch วันนี้ (ถึง ${cut})`,pp(r(T.wt,T.it)),`${fmt(T.wt)} ÷ ${fmt(T.it)} · สัปดาห์ก่อน ${pp(r(T.wlw,T.ilw))}`,dp(r(T.wt,T.it),r(T.wlw,T.ilw))+' <em>WoW</em>')].join('');
+  const L=Object.values(G).filter(g=>g.im||g.pm||g.wm||g.it).sort((a,b)=>b.im-a.im||b.pm-a.pm);
+  const lvl={zone:'Region',area:'Area',type:'Type Shop',shop:'Shop'}[lv];
+  const row=(g,tot)=>{const aP=r(g.pm,g.im),aW=r(g.wm,g.im);return `<tr${tot?' class="tt"':''}><td class="tn">${tot?'TOTAL':lv==='shop'?esc(g.k):'<b>'+esc(g.k)+'</b>'}</td><td class="num">${fmt(g.it)}</td><td class="num b">${fmt(g.im)}</td>
+    <td class="num sepl">${fmt(g.pt)}</td><td class="num b">${fmt(g.pm)}</td><td class="num b" style="${hc(aP,bP)}">${pp(aP)}</td><td class="num">${pp(r(g.ppm,g.ipm))}</td><td class="num">${dp(aP,r(g.ppm,g.ipm))}</td>
+    <td class="num sepl">${fmt(g.wt)}</td><td class="num b">${fmt(g.wm)}</td><td class="num b" style="${hc(aW,bW)}">${pp(aW)}</td><td class="num">${pp(r(g.wpm,g.ipm))}</td><td class="num">${dp(aW,r(g.wpm,g.ipm))}</td></tr>`};
+  return `<section class="card" id="attk"><div class="th" style="margin-bottom:10px"><div><h2>%Attach Rate · AirPods / Apple Watch เทียบ iPhone <span class="note">— %Attach = ชิ้น AirPods (หรือ Apple Watch) ÷ เครื่อง iPhone ที่ขายได้ ในสาขาเดียวกัน ช่วงเดียวกัน · ข้อมูลถึง ${dd.toLocaleDateString('en-GB',{day:'numeric',month:'short'})} ${cut} · ตามตัวกรองด้านบน</span></h2></div><button class="ib sm" data-shot="attk" data-html2canvas-ignore aria-label="บันทึกภาพส่วนนี้">${CAM}</button></div>
+  <div class="dwk" style="grid-template-columns:repeat(5,minmax(0,1fr))">${cards}</div></section>
+  <section class="card" id="attt"><div class="th" style="margin-bottom:8px"><div><h2>%Attach ราย ${lvl} <span class="note">เรียงตามยอด iPhone สะสม · สีฟ้าเข้ม = Attach สูงเมื่อเทียบค่าเฉลี่ย · เดือนก่อน = ช่วงวันที่เดียวกันของเดือนก่อน</span></h2></div>
+  <div style="display:flex;gap:8px;align-items:center"><div class="seg atlv">${[['zone','By Region'],['area','By Area'],['type','By Type Shop'],['shop','By Shop']].map(([k,l])=>`<button data-l="${k}" class="${lv===k?'on':''}">${l}</button>`).join('')}</div><button class="ib sm" data-shot="attt" data-html2canvas-ignore aria-label="บันทึกภาพส่วนนี้">${CAM}</button></div></div>
+  <div class="tw"${lv==='shop'?' style="max-height:620px"':''}><table class="tvt att"><thead><tr><th rowspan="2" style="text-align:left">${lvl}</th><th colspan="2" class="gh">iPhone</th><th colspan="5" class="gh sepl">AirPods ทุก Model</th><th colspan="5" class="gh sepl">Apple Watch ทุก Model</th></tr>
+  <tr><th>วันนี้</th><th>สะสม</th><th class="sepl">วันนี้</th><th>สะสม</th><th>%Attach</th><th>เดือนก่อน</th><th>เปลี่ยน</th><th class="sepl">วันนี้</th><th>สะสม</th><th>%Attach</th><th>เดือนก่อน</th><th>เปลี่ยน</th></tr></thead>
+  <tbody>${L.map(g=>row(g)).join('')}</tbody><tfoot>${row(Object.assign({k:'TOTAL'},T),1)}</tfoot></table></div></section>`;
+}
 function vHot(){
   if(!PROMOS){fetch('promos.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{PROMOS=j;if(S.tab==='hot')render()}).catch(()=>{PROMOS={items:[]};if(S.tab==='hot')render()});return '<div class="load">กำลังโหลดโปรโมชัน…</div>'}
   const P=PROMOS,it=P.items||[],tags=[...new Set(it.map(x=>x.tag).filter(Boolean))];const ft=S.hotTag||'';const L=ft?it.filter(x=>x.tag===ft):it;
@@ -459,7 +492,7 @@ function hotBox(i){const it=PROMOS.items;i=(i+it.length)%it.length;let b=$('#hot
 function render(){syncChrome();const v=$('#view-out');if(S.tab==='hot'){v.innerHTML=vHot();v.querySelectorAll('[data-ht]').forEach(b=>b.onclick=()=>{S.hotTag=b.dataset.ht;render()});v.querySelectorAll('[data-hi]').forEach(f=>f.onclick=()=>hotBox(+f.dataset.hi));return}const rs=filtered();
   if(!rs.length&&!isFam()){v.innerHTML='<div class="card empty">ไม่มีข้อมูลตามตัวกรองนี้ — ลองกด Clear Filters</div>';return}
   {const T=group(rs,()=>1)[1];PHNOW=T&&T.ta?T.pa/T.ta:0}
-  const fn={dwm:vDwm,stock:vStock,ap5:vAp5,apa:vAp5,aw:vAp5,overview:vOverview,cat:vCat,brand:vBrand,rank:vRank,daily:vDaily,staff:vStaff,focus:vFocus,att:vAtt,promo:vPromo}[S.tab];
+  const fn={attr:vAttR,dwm:vDwm,stock:vStock,ap5:vAp5,apa:vAp5,aw:vAp5,overview:vOverview,cat:vCat,brand:vBrand,rank:vRank,daily:vDaily,staff:vStaff,focus:vFocus,att:vAtt,promo:vPromo}[S.tab];
   v.innerHTML=fn(rs);addShots();bindTable();bindStock();drawTrends();if(S.tab==='daily')drawTrend(rs);
 }
 function kpis(rs){
@@ -538,7 +571,7 @@ function addShots(){
   document.querySelectorAll('[data-shot]').forEach(bt=>bt.onclick=()=>shot(document.getElementById(bt.dataset.shot)));
 }
 function bindTable(){
-  document.querySelectorAll('.dwlv').forEach(tl=>tl.onclick=e=>{const b=e.target.closest('[data-l]');if(b){S.dwLv=b.dataset.l;render()}});document.querySelectorAll('.fnslv').forEach(tl=>tl.onclick=e=>{const b=e.target.closest('[data-l]');if(b){S.fnsLv=b.dataset.l;render()}});document.querySelectorAll('.nslv').forEach(tl=>tl.onclick=e=>{const b=e.target.closest('[data-l]');if(b){S.nsLv=b.dataset.l;render()}});document.querySelectorAll('.tvlv').forEach(tl=>tl.onclick=e=>{const b=e.target.closest('[data-l]');if(b){S.tvLv=b.dataset.l;render()}});
+  document.querySelectorAll('.atlv').forEach(tl=>tl.onclick=e=>{const b=e.target.closest('[data-l]');if(b){S.atLv=b.dataset.l;render()}});document.querySelectorAll('.dwlv').forEach(tl=>tl.onclick=e=>{const b=e.target.closest('[data-l]');if(b){S.dwLv=b.dataset.l;render()}});document.querySelectorAll('.fnslv').forEach(tl=>tl.onclick=e=>{const b=e.target.closest('[data-l]');if(b){S.fnsLv=b.dataset.l;render()}});document.querySelectorAll('.nslv').forEach(tl=>tl.onclick=e=>{const b=e.target.closest('[data-l]');if(b){S.nsLv=b.dataset.l;render()}});document.querySelectorAll('.tvlv').forEach(tl=>tl.onclick=e=>{const b=e.target.closest('[data-l]');if(b){S.tvLv=b.dataset.l;render()}});
   const t=$('#ctab');if(t){t.querySelector('thead').onclick=e=>{const h=e.target.closest('[data-s]');if(!h)return;const k=h.dataset.s;S.sort.d=S.sort.k===k?-S.sort.d:-1;S.sort.k=k;render()};
     t.querySelector('tbody').onclick=e=>{const b=e.target.closest('[data-cat]');if(b)drill(b.dataset.cat);const c=e.target.closest('[data-brand]');if(c){S.f.brand=c.dataset.brand;render()}const d=e.target.closest('[data-shop]');if(d){S.f.shop=d.dataset.shop;S.sort={k:'a.act',d:-1};document.querySelector('.tab[data-t="cat"]').click();scrollTo({top:0,behavior:'smooth'})}}}
   const x=$('#xls');if(x)x.onclick=exportXls;
