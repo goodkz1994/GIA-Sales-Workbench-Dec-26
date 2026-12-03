@@ -271,6 +271,7 @@ textarea{width:100%;min-height:300px;border:1px solid var(--line);border-radius:
 const $=s=>document.querySelector(s);
 const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const ICON={
+app:'<circle cx="12" cy="7" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
 attr:'<circle cx="8" cy="12" r="4"/><circle cx="16" cy="12" r="4"/>',
 dwm:'<path d="M4 19V9M10 19V5M16 19v-7M22 19H2"/><path d="M3 7l6-4 6 5 6-4"/>',
 hot:'<path d="M12 3c1 3 4 4.5 4 8.5a4 4 0 0 1-8 0c0-1.6.7-2.7 1.5-3.5.2 1.5 1 2.3 2 2.5-.5-2.5 0-5 .5-7.5z"/><path d="M9 18.5a3 3 0 0 0 6 0"/>',
@@ -287,7 +288,7 @@ aw:'<rect x="6" y="6" width="12" height="12" rx="3"/><path d="M9 6V2h6v4M9 18v4h
 apa:'<rect x="3" y="10" width="8" height="9" rx="3"/><rect x="13" y="10" width="8" height="9" rx="3"/><path d="M5 10V8a2 2 0 0 1 4 0v2M15 10V8a2 2 0 0 1 4 0v2"/>',
 ap5:'<rect x="6" y="9" width="12" height="11" rx="4"/><path d="M9 9V7a3 3 0 0 1 6 0v2M12 13v2"/>',
 brand:'<path d="M12 3l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.4 6.8 19.1l1-5.8L3.5 9.2l5.9-.9z"/>'};
-const TABS=[['overview','Overview Area'],['cat','Summary By Category'],['ap5','AirPods 5 (WC)'],['apa','AirPods ทุก Model'],['aw','Apple Watch'],['stock','Stock vs Sale Out'],['dwm','Daily WoW / MoM'],['attr','%Attach Rate'],['hot','Hot Promotion']];
+const TABS=[['overview','Overview Area'],['cat','Summary By Category'],['ap5','AirPods 5 (WC)'],['apa','AirPods ทุก Model'],['aw','Apple Watch'],['stock','Stock vs Sale Out'],['dwm','Daily WoW / MoM'],['attr','%Attach Rate'],['app','APP Apple'],['hot','Hot Promotion']];
 const AK=()=>({apa:'apa',aw:'aw'})[S.tab]||'ap';
 const isFam=()=>['ap5','apa','aw'].includes(S.tab);
 const GRP={ALL:'ALL GIA',G:'G · GADGET',I:'I · IOT',A:'A · ACCESSORIES'};
@@ -349,7 +350,7 @@ function setGrp(g){S.grp=g;S.f.cat='';if(S.f.brand&&!S.f.brand.startsWith('g:'))
 function opts(id,label,vals,cur,lab=v=>v){$(id).innerHTML=`<option value="">${label}: ทั้งหมด</option>`+vals.map(v=>`<option value="${esc(v)}"${v==cur?' selected':''}>${esc(lab(v))}</option>`).join('')}
 function syncChrome(){
   {const h=S.tab==='hot';$('#pills').style.display=h?'none':'';document.querySelector('.fbar').style.display=h?'none':''}
-  {const fx=['ap5','apa','aw','stock'].includes(S.tab);$('#meas').style.display=fx?'none':'';let u=$('#measU');if(!u){u=document.createElement('span');u.id='measU';u.className='note';u.style.cssText='align-self:center;padding:0 6px';$('#meas').after(u)}u.textContent=fx?(S.tab==='stock'?'หน่วย: ชิ้น และ ฿ (แสดงทั้งคู่)':'หน่วย: ชิ้น (Target ตั้งเป็นชิ้น)'):'';u.style.display=fx?'':'none'}
+  {const fx=['ap5','apa','aw','stock','app','attr'].includes(S.tab);$('#meas').style.display=fx?'none':'';let u=$('#measU');if(!u){u=document.createElement('span');u.id='measU';u.className='note';u.style.cssText='align-self:center;padding:0 6px';$('#meas').after(u)}u.textContent=fx?(S.tab==='stock'?'หน่วย: ชิ้น และ ฿ (แสดงทั้งคู่)':'หน่วย: ชิ้น (Target ตั้งเป็นชิ้น)'):'';u.style.display=fx?'':'none'}
   const cnt={G:0,I:0,A:0};D.cats.forEach(c=>cnt[c[0]]++);
   $('#pills').innerHTML=Object.entries(GRP).map(([g,l])=>`<button class="cp${S.grp===g?' on':''}" data-g="${g}">${l}${g==='ALL'?'':` <span>(${cnt[g]} Category)</span>`}</button>`).join('');
   $('#mode').innerHTML=['ALL','G','A','I'].map(g=>`<button data-g="${g}" class="${S.grp===g?'on':''}">${g==='ALL'?'GIA':g}</button>`).join('');
@@ -497,6 +498,36 @@ function vAttR(){
   ${tops}
   ${bots}`;
 }
+function vApp(){
+  const AP=D.app||{};if(!Object.keys(AP).length)return '<div class="card empty">ยังไม่มีรายชื่อสาขา APP Apple</div>';
+  const F=S.f,ok=s=>(!F.zone||s.zone===F.zone)&&(!F.area||s.area===F.area)&&(!F.type||s.type===F.type)&&(!F.tier||s.tier===F.tier)&&(!F.shop||String(s.code)===F.shop);
+  const PG=D.PH.G,AT=D.att||{},km=v=>Math.abs(v)>=1e6?(v/1e6).toFixed(2)+'M':Math.abs(v)>=1e3?(v/1e3).toFixed(1)+'K':fmt(v);
+  const fam=k=>{const F_=D[k];return c=>{const t=(F_.tgt[c]||[0])[0],m=(F_.mtd||{})[c]||0,d=(F_.shops[c]||[0])[0],st=(F_.shops[c]||[0,0,0,0])[3]||0;return{t,m,d,st}}};
+  const fP=fam('apa'),fW=fam('aw');
+  const all=Object.values(SH).filter(ok).map(s=>{const c=String(s.code),p=fP(c),w=fW(c),a=AT[c]||{};return{s,c,app:AP[c]?AP[c][0]:0,p,w,im:a.im||0,it:a.it||0}});
+  const grp=L=>L.reduce((g,x)=>{g.n++;for(const k of['t','m','d','st']){g.p[k]+=x.p[k];g.w[k]+=x.w[k]}g.im+=x.im;g.it+=x.it;g.app+=x.app;return g},{n:0,app:0,im:0,it:0,p:{t:0,m:0,d:0,st:0},w:{t:0,m:0,d:0,st:0}});
+  const A=all.filter(x=>x.app>0),N=all.filter(x=>!x.app&&(x.p.t>0||x.w.t>0)),GA=grp(A),GN=grp(N);
+  const rc=v=>!isFinite(v)?'':v>=1?'g':v>=.8?'y':'r',rr=(m,t)=>t?m/(t*PG):NaN,pr=(a,b)=>b?a/b:NaN;
+  const pp=v=>isFinite(v)?(v*100).toFixed(1)+'%':'–';
+  const cmp=(lab,f)=>`<tr><td class="tn">${lab}</td><td class="num b">${f(GA,'A')}</td><td class="num">${f(GN,'N')}</td></tr>`;
+  const per=(g,v)=>g.n?(v/g.n).toFixed(1):'–';
+  const kc=(k,label,g)=>{const x=g[k];const r_=rr(x.m,x.t);return `<div class="dwb"><small>${label} · สาขา APP</small><b class="num">${fmt(x.m)} <span>/ ${fmt(x.t)} ชิ้น</span></b><div class="num"><span class="${rc(r_)}">${pp(r_)}</span> <em>%RR</em> · ${pp(pr(x.m,x.t))} <em>ACH</em></div><span class="mut">วันนี้ ${fmt(x.d)} · Stock ${fmt(x.st)} · %Attach ${pp(pr(x.m,g.im))}</span></div>`};
+  const cards=`<div class="dwb"><small>สาขาที่มี APP Apple</small><b class="num">${GA.n} <span>สาขา · ${GA.app} คน</span></b><div class="num">iPhone ${fmt(GA.im)} <em>สะสม</em></div><span class="mut">ตามตัวกรองด้านบน · จากไฟล์ PC Brand (OCT 26)</span></div>${kc('p','AirPods ทุก Model',GA)}${kc('w','Apple Watch ทุก Model',GA)}`;
+  const rows=A.sort((a,b)=>rr(b.p.m+b.w.m,b.p.t+b.w.t)-rr(a.p.m+a.w.m,a.p.t+a.w.t)).map((x,i)=>{const rP=rr(x.p.m,x.p.t),rW=rr(x.w.m,x.w.t);return `<tr><td class="num mut">${i+1}</td><td class="tn"><b>${esc(x.s.name.replace(/^True Shop /i,''))}</b><br><small class="mut">${esc(x.s.area)} · ${esc(x.s.type)}</small></td><td class="num">${x.app}</td><td class="num">${fmt(x.im)}</td>
+    <td class="num sepl">${fmt(x.p.d)}</td><td class="num b">${fmt(x.p.m)}</td><td class="num">${x.p.t.toFixed(1)}</td><td class="num b ${rc(rP)}">${pp(rP)}</td><td class="num">${pp(pr(x.p.m,x.im))}</td><td class="num ${x.p.st?'':'r'}">${fmt(x.p.st)}</td>
+    <td class="num sepl">${fmt(x.w.d)}</td><td class="num b">${fmt(x.w.m)}</td><td class="num">${x.w.t.toFixed(1)}</td><td class="num b ${rc(rW)}">${pp(rW)}</td><td class="num">${pp(pr(x.w.m,x.im))}</td><td class="num ${x.w.st?'':'r'}">${fmt(x.w.st)}</td></tr>`}).join('');
+  const tf=g=>{const rP=rr(g.p.m,g.p.t),rW=rr(g.w.m,g.w.t);return `<tr><td></td><td class="tn">TOTAL APP</td><td class="num">${g.app}</td><td class="num">${fmt(g.im)}</td><td class="num sepl">${fmt(g.p.d)}</td><td class="num">${fmt(g.p.m)}</td><td class="num">${g.p.t.toFixed(1)}</td><td class="num ${rc(rP)}">${pp(rP)}</td><td class="num">${pp(pr(g.p.m,g.im))}</td><td class="num">${fmt(g.p.st)}</td><td class="num sepl">${fmt(g.w.d)}</td><td class="num">${fmt(g.w.m)}</td><td class="num">${g.w.t.toFixed(1)}</td><td class="num ${rc(rW)}">${pp(rW)}</td><td class="num">${pp(pr(g.w.m,g.im))}</td><td class="num">${fmt(g.w.st)}</td></tr>`};
+  const cmpT=`<table class="tvt"><thead><tr><th style="text-align:left">เทียบเฉลี่ยต่อสาขา</th><th>สาขา APP (${GA.n})</th><th>สาขาไม่มี APP (${GN.n})</th></tr></thead><tbody>
+    ${cmp('AirPods สะสม / สาขา',(g)=>per(g,g.p.m))}${cmp('AirPods %RR',(g)=>`<span class="${rc(rr(g.p.m,g.p.t))}">${pp(rr(g.p.m,g.p.t))}</span>`)}${cmp('AirPods %Attach',(g)=>pp(pr(g.p.m,g.im)))}
+    ${cmp('Apple Watch สะสม / สาขา',(g)=>per(g,g.w.m))}${cmp('Apple Watch %RR',(g)=>`<span class="${rc(rr(g.w.m,g.w.t))}">${pp(rr(g.w.m,g.w.t))}</span>`)}${cmp('Apple Watch %Attach',(g)=>pp(pr(g.w.m,g.im)))}
+    ${cmp('iPhone สะสม / สาขา',(g)=>per(g,g.im))}</tbody></table>`;
+  return `<section class="card" id="appk"><div class="th" style="margin-bottom:10px"><div><h2>Performance Apple Watch & AirPods · สาขาที่มี APP Apple <span class="note">— สะสมเดือนถึงบิล ${esc(D.lastbill||'')} · %RR = Actual ÷ เป้าสะสม (Phasing Gadget ${pp(PG)}) · %Attach = ชิ้น ÷ iPhone สะสม</span></h2></div><button class="ib sm" data-shot="appk" data-html2canvas-ignore aria-label="บันทึกภาพส่วนนี้">${CAM}</button></div>
+  <div class="dwg" style="grid-template-columns:minmax(0,1.4fr) minmax(0,1fr)"><div class="dwk" style="grid-template-columns:repeat(3,minmax(0,1fr));align-content:start">${cards}</div><div class="tw">${cmpT}</div></div></section>
+  <section class="card" id="appt"><div class="th" style="margin-bottom:8px"><div><h2>รายสาขา APP Apple <span class="note">เรียงตาม %RR รวม AirPods + Apple Watch · Stock แดง = ของหมด</span></h2></div><button class="ib sm" data-shot="appt" data-html2canvas-ignore aria-label="บันทึกภาพส่วนนี้">${CAM}</button></div>
+  <div class="tw"><table class="tvt att"><thead><tr><th rowspan="2">#</th><th rowspan="2" style="text-align:left">Shop</th><th rowspan="2">APP</th><th rowspan="2">iPhone สะสม</th><th colspan="6" class="gh sepl">AirPods ทุก Model</th><th colspan="6" class="gh sepl">Apple Watch ทุก Model</th></tr>
+  <tr><th class="sepl">วันนี้</th><th>สะสม</th><th>Target</th><th>%RR</th><th>%Attach</th><th>Stock</th><th class="sepl">วันนี้</th><th>สะสม</th><th>Target</th><th>%RR</th><th>%Attach</th><th>Stock</th></tr></thead>
+  <tbody>${rows||'<tr><td colspan="16" class="mut">ไม่มีสาขา APP ตามตัวกรอง</td></tr>'}</tbody><tfoot>${tf(GA)}</tfoot></table></div></section>`;
+}
 function vHot(){
   if(!PROMOS){fetch('promos.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{PROMOS=j;if(S.tab==='hot')render()}).catch(()=>{PROMOS={items:[]};if(S.tab==='hot')render()});return '<div class="load">กำลังโหลดโปรโมชัน…</div>'}
   const P=PROMOS,it=P.items||[],tags=[...new Set(it.map(x=>x.tag).filter(Boolean))];const ft=S.hotTag||'';const L=ft?it.filter(x=>x.tag===ft):it;
@@ -513,7 +544,7 @@ function hotBox(i){const it=PROMOS.items;i=(i+it.length)%it.length;let b=$('#hot
 function render(){syncChrome();const v=$('#view-out');if(S.tab==='hot'){v.innerHTML=vHot();v.querySelectorAll('[data-ht]').forEach(b=>b.onclick=()=>{S.hotTag=b.dataset.ht;render()});v.querySelectorAll('[data-hi]').forEach(f=>f.onclick=()=>hotBox(+f.dataset.hi));return}const rs=filtered();
   if(!rs.length&&!isFam()){v.innerHTML='<div class="card empty">ไม่มีข้อมูลตามตัวกรองนี้ — ลองกด Clear Filters</div>';return}
   {const T=group(rs,()=>1)[1];PHNOW=T&&T.ta?T.pa/T.ta:0}
-  const fn={attr:vAttR,dwm:vDwm,stock:vStock,ap5:vAp5,apa:vAp5,aw:vAp5,overview:vOverview,cat:vCat,brand:vBrand,rank:vRank,daily:vDaily,staff:vStaff,focus:vFocus,att:vAtt,promo:vPromo}[S.tab];
+  const fn={app:vApp,attr:vAttR,dwm:vDwm,stock:vStock,ap5:vAp5,apa:vAp5,aw:vAp5,overview:vOverview,cat:vCat,brand:vBrand,rank:vRank,daily:vDaily,staff:vStaff,focus:vFocus,att:vAtt,promo:vPromo}[S.tab];
   v.innerHTML=fn(rs);addShots();bindTable();bindStock();drawTrends();if(S.tab==='daily')drawTrend(rs);
 }
 function kpis(rs){
