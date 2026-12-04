@@ -186,6 +186,7 @@ textarea{width:100%;min-height:300px;border:1px solid var(--line);border-radius:
 .badge.upd{background:#DCFCE7;color:#047857;border-color:#A7F3D0}:root[data-theme=dark] .badge.upd{background:#0F2B22;color:#6EE7B7;border-color:#065F46}
 .tri{width:44px;height:44px;border-radius:12px;background:#EEF2FF;color:#4F46E5;display:grid;place-items:center}.tri svg{width:20px;height:20px}
 :root[data-theme=dark] .tri{background:#1E2547;color:#A5B4FC}
+.fdg{display:grid;grid-template-columns:2fr 1fr;gap:16px;margin-bottom:16px;align-items:stretch}.fdg>.card{margin:0}@media(max-width:1100px){.fdg{grid-template-columns:1fr}}
 .trleg{display:flex;gap:18px;font-size:12.5px;color:var(--mut);margin:2px 0 4px}.trleg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:-1px}
 .load{padding:60px;text-align:center;color:var(--mut)}
 @media(max-width:1200px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.charts{grid-template-columns:minmax(0,1fr)}}
@@ -898,6 +899,47 @@ function famNoSale(L,A){
   <div style="display:flex;gap:8px;align-items:center"><div class="seg fnslv">${[['area','By Area'],['type','By Type Shop'],['shop','By Shop']].map(([k,l])=>`<button data-l="${k}" class="${lv===k?'on':''}">${l}</button>`).join('')}</div><button class="ib sm" data-shot="fnsa" data-html2canvas-ignore aria-label="บันทึกภาพส่วนนี้">${CAM}</button></div></div>
   <div class="tw"${lv==='shop'?' style="max-height:560px"':''}>${body}</div></section>`;
 }
+function famDaily(fam){
+  const td=trendData(fam);if(!td)return '';const tg=dayTarget(fam,[]),T=D.trend,nd=D.days,pd=T.prevDays||30,dark=document.documentElement.dataset.theme==='dark';
+  const gl=dark?'#24324D':'#E9EEF5',tx=dark?'#94A3B8':'#64748B';
+  const cur=td.cur.slice(1,D.day+1),prev=td.prev.slice(1,pd+1),tgt=tg.slice(1,nd+1);
+  const mx=Math.max(1,...cur,...prev,...tgt)*1.1,W=1000,H=380,pl=52,pr=14,pt=14,pb=34;
+  const x=i=>pl+i*(W-pl-pr)/(nd-1),y=v=>pt+(H-pt-pb)*(1-Math.max(0,v)/mx);
+  const fm=v=>Math.abs(v)>=1000?sh(v):fmt(Math.round(v));
+  let g='';for(let k=0;k<=4;k++){const v=mx*k/4;g+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="${gl}"/><text x="${pl-8}" y="${y(v)+4}" text-anchor="end" font-size="12" fill="${tx}">${fm(v)}</text>`}
+  for(let i=0;i<nd;i++)g+=`<text x="${x(i)}" y="${H-10}" text-anchor="middle" font-size="12" fill="${i<D.day?'#2563EB':tx}" font-weight="${i===D.day-1?700:400}">${i+1}</text>`;
+  // stepped target
+  let p='';tgt.forEach((v,i)=>{const x0=i?(x(i-1)+x(i))/2:x(0),x1=i<nd-1?(x(i)+x(i+1))/2:x(nd-1);p+=(i?'L':'M')+x0+','+y(v)+'L'+x1+','+y(v)});
+  g+=`<path d="${p}" fill="none" stroke="#DC2626" stroke-width="2" stroke-dasharray="7 5"/>`;
+  if(T.hasPrev)g+=`<path d="${prev.map((v,i)=>(i?'L':'M')+x(i)+','+y(v)).join('')}" fill="none" stroke="#94A3B8" stroke-width="2" stroke-dasharray="5 5"><title>Nov</title></path>`;
+  if(cur.length){g+=`<path d="M${x(0)},${y(0)}${cur.map((v,i)=>'L'+x(i)+','+y(v)).join('')}L${x(cur.length-1)},${y(0)}Z" fill="#3B82F6" fill-opacity=".1"/>`;
+    g+=`<path d="${cur.map((v,i)=>(i?'L':'M')+x(i)+','+y(v)).join('')}" fill="none" stroke="#2563EB" stroke-width="3"/>`;
+    cur.forEach((v,i)=>g+=`<circle cx="${x(i)}" cy="${y(v)}" r="5" fill="#2563EB" stroke="${dark?'#111A2E':'#fff'}" stroke-width="1.5"><title>${i+1} Dec: ${fmt(v)} ชิ้น · Nov ${fmt(prev[i]||0)} · เป้า ${fmt(Math.round(tgt[i]||0))}</title></circle>`);
+    const li=cur.length-1;g+=`<text x="${Math.min(x(li)+8,W-60)}" y="${y(cur[li])-10}" font-size="13" font-weight="700" fill="#2563EB">${fmt(cur[li])}</text>`}
+  const ph=D.phase.G,WK=D.weeks.map(([a,b],i)=>`W${i+1} ${a}–${b}`).join(' · ');
+  const mon=new Date(T.cur+'-01T00:00:00').toLocaleDateString('en-GB',{month:'short',year:'numeric'}),pm=new Date(T.prev+'-01T00:00:00').toLocaleDateString('en-GB',{month:'short'});
+  // weekday averages (Mon..Sun); skip today if not closed
+  const part=+(String(D.lastbill||'').split(':')[0])<21,lastD=part?D.day-1:D.day;
+  const wd=(ym,d)=>(new Date(ym+'-'+String(d).padStart(2,'0')+'T00:00:00').getDay()+6)%7;
+  const C=Array.from({length:7},()=>({s:0,n:0,ps:0,pn:0}));
+  for(let d=1;d<=lastD;d++){const o=C[wd(T.cur,d)];o.s+=td.cur[d];o.n++}
+  for(let d=1;d<=pd;d++){const o=C[wd(T.prev,d)];o.ps+=td.prev[d];o.pn++}
+  const av=C.map(o=>({c:o.n?o.s/o.n:null,p:o.pn?o.ps/o.pn:null}));
+  const WN=['จ','อ','พ','พฤ','ศ','ส','อา'],W2=500,H2=380,pb2=40,pt2=28,mx2=Math.max(1,...av.flatMap(o=>[o.c||0,o.p||0]))*1.15,cw=(W2-20)/7,yy=v=>pt2+(H2-pt2-pb2)*(1-v/mx2);
+  let g2=`<line x1="10" x2="${W2-10}" y1="${yy(0)}" y2="${yy(0)}" stroke="${gl}"/>`;
+  av.forEach((o,i)=>{const cx=10+cw*i+cw/2,bw=cw*.36;
+    if(o.p!=null)g2+=`<rect x="${cx-bw-2}" y="${yy(o.p)}" width="${bw}" height="${yy(0)-yy(o.p)}" rx="4" fill="${dark?'#334155':'#CBD5E1'}"><title>${WN[i]} · ${pm} เฉลี่ย ${o.p.toFixed(1)} ชิ้น/วัน</title></rect><text x="${cx-bw/2-2}" y="${yy(o.p)-6}" text-anchor="middle" font-size="12" fill="${tx}">${o.p.toFixed(o.p<10?1:0)}</text>`;
+    if(o.c!=null)g2+=`<rect x="${cx+2}" y="${yy(o.c)}" width="${bw}" height="${yy(0)-yy(o.c)}" rx="4" fill="#3B82F6"><title>${WN[i]} · Dec เฉลี่ย ${o.c.toFixed(1)} ชิ้น/วัน</title></rect><text x="${cx+bw/2+2}" y="${yy(o.c)-6}" text-anchor="middle" font-size="13" font-weight="700" fill="${dark?'#93C5FD':'#1E40AF'}">${o.c.toFixed(o.c<10?1:0)}</text>`;
+    else g2+=`<text x="${cx+bw/2+2}" y="${yy(0)-8}" text-anchor="middle" font-size="13" fill="${tx}">–</text>`;
+    g2+=`<text x="${cx}" y="${H2-14}" text-anchor="middle" font-size="14" fill="${tx}">${WN[i]}</text>`});
+  return `<section class="fdg"><div class="card"><h2 style="margin:0">Daily Sales · ${mon} <span class="note">— QTY</span></h2>
+  <div class="note">เส้นทึบ = เดือนนี้ · เส้นประเทา = ${pm} · เส้นขั้นบันไดแดง = Target/วัน ตาม Phasing 8779 (${WK}) · สัดส่วน ${ph.map(v=>Math.round(v*100)+'%').join(' / ')} · ตามตัวกรอง Zone / AREA</div>
+  <div class="trleg"><span><i style="background:#2563EB"></i>Dec</span><span><i style="background:#94A3B8"></i>${pm}</span><span><i style="background:#DC2626"></i>Target/วัน</span></div>
+  <svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block">${g}</svg></div>
+  <div class="card"><h2 style="margin:0">Avg Sales by Weekday</h2><div class="note">ค่าเฉลี่ยชิ้นต่อวัน แยกวันในสัปดาห์ · Dec 1–${lastD}${part?' (ไม่รวมวันนี้ที่ยังไม่ครบวัน)':''} เทียบ ${pm} ทั้งเดือน</div>
+  <div class="trleg"><span><i style="background:#CBD5E1"></i>${pm}</span><span><i style="background:#3B82F6"></i>Dec</span></div>
+  <svg viewBox="0 0 ${W2} ${H2}" style="width:100%;height:auto;display:block">${g2}</svg></div></section>`;
+}
 function vAp5(){
   const A=D[AK()],F=S.f;
   const ok=s=>(!F.zone||s.zone===F.zone)&&(!F.area||s.area===F.area)&&(!F.type||s.type===F.type)&&(!F.tier||s.tier===F.tier)&&(!F.shop||String(s.code)===F.shop);
@@ -958,6 +1000,7 @@ function vAp5(){
   ${apGrid(L,S.apLv==='zone'?'area':S.apLv)}
   ${famNoSale(L,A)}
   ${trendCard('fam',({ap:0,apa:1,aw:2})[AK()],[])}
+  ${AK()==='ap'?famDaily(0):''}
   <section class="charts">
   <div class="card"><p class="ct">สาขาที่ขายได้</p><p class="cs">${top.length} สาขา · เรียงตามจำนวนชิ้น</p>${tbl(top,[['SHOP',x=>esc(sn(x.s.name))],['ชิ้น',x=>fmt(x.q)],['เป้า',x=>fmt(x.t)],['STOCK',x=>fmt(x.sq)]])}</div>
   <div class="card"><p class="ct">มีของแต่ยังไม่ขาย</p><p class="cs">${idle.length} สาขา · เรียงตาม Stock มากสุด — ควรผลักดันการขาย</p>${tbl(idle,[['SHOP',x=>esc(sn(x.s.name))],['STOCK',x=>fmt(x.sq)],['เป้า',x=>fmt(x.t)]])}</div>
