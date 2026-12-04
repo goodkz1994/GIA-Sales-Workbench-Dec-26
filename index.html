@@ -1000,7 +1000,7 @@ function vAp5(){
   ${apGrid(L,S.apLv==='zone'?'area':S.apLv)}
   ${famNoSale(L,A)}
   ${trendCard('fam',({ap:0,apa:1,aw:2})[AK()],[])}
-  ${AK()==='ap'?famDaily(0):''}
+  ${famDaily(({ap:0,apa:1,aw:2})[AK()])}
   <section class="charts">
   <div class="card"><p class="ct">สาขาที่ขายได้</p><p class="cs">${top.length} สาขา · เรียงตามจำนวนชิ้น</p>${tbl(top,[['SHOP',x=>esc(sn(x.s.name))],['ชิ้น',x=>fmt(x.q)],['เป้า',x=>fmt(x.t)],['STOCK',x=>fmt(x.sq)]])}</div>
   <div class="card"><p class="ct">มีของแต่ยังไม่ขาย</p><p class="cs">${idle.length} สาขา · เรียงตาม Stock มากสุด — ควรผลักดันการขาย</p>${tbl(idle,[['SHOP',x=>esc(sn(x.s.name))],['STOCK',x=>fmt(x.sq)],['เป้า',x=>fmt(x.t)]])}</div>
