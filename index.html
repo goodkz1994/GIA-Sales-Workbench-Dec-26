@@ -988,13 +988,13 @@ function vAp5(){
   <div class="card kpi" style="--c:#3B82F6"><div class="kl">GAP</div><div class="kv num ${gap>=0?'g':'r'}">${gap>=0?'+':''}${gap.toFixed(1)} <span style="font-size:.55em;color:var(--mut)">ชิ้น</span></div><div class="ks num">เทียบเป้าสะสมถึงวันนี้ ${ttd.toFixed(1)} · ขาดอีก ${fmt(Math.max(0,-gm))} ชิ้น ถึงเป้าเดือน ${fmt(tt)}</div></div>`})()}
   <div class="card kpi" style="--c:#475569"><div class="kl">STOCK ที่สาขา</div><div class="kv num">${fmt(sq)} ชิ้น</div><div class="ks num">฿${fmt(sv)} · Cover ${isFinite(cover)?cover.toFixed(0)+' วัน':'–'}</div></div>
   </section>
-  ${(()=>{const PG1=D.phase.G[0]/8;const G={};for(const x of L){const g=G[x.s.area]||(G[x.s.area]={k:x.s.area,q:0,t:0});g.q+=x.q;g.t+=x.t}
-    const R=Object.values(G).filter(g=>g.t>0).map(g=>({...g,td:g.t*PG1,a:g.q/(g.t*PG1)})).sort((x,y)=>y.a-x.a||y.q-x.q);R.forEach((g,i)=>g.rk=i+1);
+  ${(()=>{const PG1=D.phase.G[0]/8;const G={};for(const x of L){const g=G[x.s.area]||(G[x.s.area]={k:x.s.area,q:0,t:0});g.q+=x.m;g.t+=x.t}
+    const R=Object.values(G).filter(g=>g.t>0).map(g=>({...g,td:g.t,a:g.q/g.t,rr:g.q/(g.t*PG)})).sort((x,y)=>y.a-x.a||y.q-x.q);R.forEach((g,i)=>g.rk=i+1);
     const n=R.length,top=R.slice(0,3),bot=R.slice(-3).reverse().filter(g=>!top.includes(g)||n>3);
     const c=v=>v>=1?'g':v>=.8?'y':'r';
     const rk=(r,good)=>`<span class="rkc" style="${good?'background:#D1FAE5;border-color:#10B981;color:#047857':'background:#FEE2E2;border-color:#F87171;color:#B91C1C'}">${r}</span>`;
-    const row=(g,good)=>`<div class="tbr">${rk(g.rk,good)}<span class="nm">${esc(g.k)}</span><span class="chip ${c(g.a)}">${pct(g.a)}</span><small class="num">${fmt(g.q)} / ${g.td.toFixed(1)}</small></div>`;
-    return `<section class="card" id="tb3"><div class="th" style="margin-bottom:8px"><div><b>TOP 3 / BOTTOM 3</b> <span class="note">by Area · %ACH Day (Actual / Target Day) · สี: เขียว ≥100% · เหลือง 80–99% · แดง &lt;80%</span></div><button class="ib sm" data-shot="tb3" data-html2canvas-ignore aria-label="บันทึกภาพส่วนนี้"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button></div>
+    const row=(g,good)=>`<div class="tbr">${rk(g.rk,good)}<span class="nm">${esc(g.k)}</span><span class="chip ${c(g.rr)}" title="%Runrate ${pct(g.rr)}">${pct(g.a)}</span><small class="num">${fmt(g.q)} / ${fmt(g.td)} · RR ${pct(g.rr)}</small></div>`;
+    return `<section class="card" id="tb3"><div class="th" style="margin-bottom:8px"><div><b>TOP 3 / BOTTOM 3</b> <span class="note">by Area · %ACH Month (Actual เดือน / Target เดือน) · สีตาม %Runrate: เขียว ≥100% · เหลือง 80–99% · แดง &lt;80%</span></div><button class="ib sm" data-shot="tb3" data-html2canvas-ignore aria-label="บันทึกภาพส่วนนี้"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button></div>
     <div class="tb"><div><div class="tbh g">▲ TOP 3</div>${top.map(g=>row(g,1)).join('')}</div><div><div class="tbh r">▼ BOTTOM 3</div>${bot.map(g=>row(g,0)).join('')}</div></div></section>`})()}
   ${apGrid(L,'zone')}
   ${apGrid(L,S.apLv==='zone'?'area':S.apLv)}
