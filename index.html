@@ -997,7 +997,7 @@ function vAp5(){
     const c=v=>v>=1?'g':v>=.8?'y':'r';
     const rk=(r,good)=>`<span class="rkc" style="${good?'background:#D1FAE5;border-color:#10B981;color:#047857':'background:#FEE2E2;border-color:#F87171;color:#B91C1C'}">${r}</span>`;
     const row=(g,good)=>`<div class="tbr">${rk(g.rk,good)}<span class="nm">${esc(g.k)}</span>${MD?`<span class="chip ${c(g.a)}">${pct(g.a)}</span><small class="num">${fmt(g.q)} / ${g.td.toFixed(1)}</small>`:`<span class="chip ${c(g.rr)}" title="%Runrate ${pct(g.rr)}">${pct(g.a)}</span><small class="num">${fmt(g.q)} / ${fmt(g.td)} · RR ${pct(g.rr)}</small>`}</div>`;
-    return `<section class="card" id="tb3"><div class="th" style="margin-bottom:8px"><div><b>TOP 3 / BOTTOM 3</b> <span class="note">${MD?`by Area · %ACH Day (Actual วันนี้ / Target Day W${wi+1}) · สี: เขียว ≥100% · เหลือง 80–99% · แดง &lt;80%`:'by Area · %ACH Month (Actual เดือน / Target เดือน) · สีตาม %Runrate: เขียว ≥100% · เหลือง 80–99% · แดง &lt;80%'}</span></div><div class="seg tbm" id="tbm" style="margin-left:auto;margin-right:8px"><button data-m="m" class="${MD?'':'on'}">%ACH Month</button><button data-m="d" class="${MD?'on':''}">%ACH Day</button></div><button class="ib sm" data-shot="tb3" data-html2canvas-ignore aria-label="บันทึกภาพส่วนนี้"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button></div>
+    return `<section class="card" id="tb3"><div class="th" style="margin-bottom:8px"><div><b>TOP 3 / BOTTOM 3</b> <span class="note">${MD?`by Area · %ACH Day (Actual วันนี้ / Target Day W${wi+1}) · สี: เขียว ≥100% · เหลือง 80–99% · แดง &lt;80%`:'by Area · %ACH Month (Actual เดือน / Target เดือน) · สีตาม %Runrate: เขียว ≥100% · เหลือง 80–99% · แดง &lt;80%'}</span></div><div class="seg tbm" id="tbm" data-html2canvas-ignore style="margin-left:auto;margin-right:8px"><button data-m="m" class="${MD?'':'on'}">%ACH Month</button><button data-m="d" class="${MD?'on':''}">%ACH Day</button></div><button class="ib sm" data-shot="tb3" data-html2canvas-ignore aria-label="บันทึกภาพส่วนนี้"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button></div>
     <div class="tb"><div><div class="tbh g">▲ TOP 3</div>${top.map(g=>row(g,1)).join('')}</div><div><div class="tbh r">▼ BOTTOM 3</div>${bot.map(g=>row(g,0)).join('')}</div></div></section>`})()}
   ${apGrid(L,'zone')}
   ${apGrid(L,S.apLv==='zone'?'area':S.apLv)}
@@ -1330,9 +1330,30 @@ async function exportAp5(){
 }
 async function shot(el){if(!(el instanceof Element))el=$('#cap');
   toast('กำลังสร้างภาพ…');
-  try{await loadLib('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
-    const c=await html2canvas(el,{backgroundColor:getComputedStyle(document.body).backgroundColor,scale:2});
-    const b=await new Promise(r=>c.toBlob(r,'image/png'));await save(`GIA_${S.tab}_${D.asof}.png`,b)}catch(e){toast('สร้างภาพไม่สำเร็จ')}
+  const name=`GIA_${S.tab}_${D.asof}_${String(D.lastbill||'').replace(':','')}.png`;
+  const mk=(async()=>{await loadLib('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
+    const c=await html2canvas(el,{backgroundColor:getComputedStyle(document.body).backgroundColor,scale:2,ignoreElements:n=>n.hasAttribute&&n.hasAttribute('data-html2canvas-ignore')});
+    return await new Promise(r=>c.toBlob(r,'image/png'))})();
+  // copy straight to clipboard while the click still counts as a user gesture
+  let copied=false;
+  try{if(navigator.clipboard&&window.ClipboardItem){await navigator.clipboard.write([new ClipboardItem({'image/png':mk})]);copied=true}}catch(e){}
+  let b;try{b=await mk}catch(e){toast('สร้างภาพไม่สำเร็จ');return}
+  const url=URL.createObjectURL(b),file=new File([b],name,{type:'image/png'});
+  const canShare=!!(navigator.canShare&&navigator.canShare({files:[file]}));
+  $('#mbox').style.maxWidth='720px';
+  $('#mbox').innerHTML=`<div class="th"><h3>ภาพพร้อมส่ง LINE</h3><button class="btn" data-close>ปิด</button></div>
+  <p class="note" id="shst" style="margin:4px 0 10px">${copied?'✅ คัดลอกภาพแล้ว — เปิด LINE แล้วกด <b>Ctrl+V</b> (มือถือ: กดค้างในช่องแชท → วาง) ได้เลย':'กดปุ่มด้านล่างเพื่อคัดลอกหรือแชร์ภาพ'}</p>
+  <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+   ${canShare?'<button class="btn" id="shsh" style="background:#06C755;color:#fff;border-color:#06C755">แชร์ไป LINE / แอปอื่น</button>':''}
+   <button class="btn blue" id="shcp">${copied?'คัดลอกอีกครั้ง':'คัดลอกภาพ'}</button>
+   <button class="btn" id="shdl">ดาวน์โหลดไฟล์</button></div>
+  <div style="max-height:60vh;overflow:auto;border:1px solid var(--line);border-radius:10px"><img src="${url}" alt="ภาพที่จับ" style="width:100%;display:block"></div>`;
+  $('#modal').classList.add('on');
+  const st=m=>{$('#shst').innerHTML=m};
+  $('#shcp').onclick=async()=>{try{await navigator.clipboard.write([new ClipboardItem({'image/png':b})]);st('✅ คัดลอกภาพแล้ว — เปิด LINE แล้วกด <b>Ctrl+V</b> (มือถือ: กดค้างในช่องแชท → วาง)');toast('คัดลอกภาพแล้ว')}catch(e){st('เบราว์เซอร์นี้คัดลอกภาพไม่ได้ — ใช้ปุ่มแชร์ หรือกดค้างที่ภาพ → คัดลอกภาพ / บันทึกภาพ');toast('คัดลอกไม่สำเร็จ')}};
+  const sh=$('#shsh');if(sh)sh.onclick=async()=>{try{await navigator.share({files:[file],title:'GIA Sales'})}catch(e){if(e&&e.name!=='AbortError')toast('แชร์ไม่สำเร็จ')}};
+  $('#shdl').onclick=()=>save(name,b);
+  if(copied)toast('คัดลอกภาพแล้ว — วางใน LINE ได้เลย');
 }
 function lineTextD(){
   const rs=filtered();const wi=weekOf(D.day),W=D.weeks[wi],nd=W[1]-W[0]+1;
