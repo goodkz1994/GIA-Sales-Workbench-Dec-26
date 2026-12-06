@@ -15,58 +15,16 @@
    "img": "promo/20-watch-s12-se3-tvs.jpg"
   },
   {
-   "tag": "รวมโปร Apple",
-   "title": "สินค้า Apple ราคาพิเศษ ประจำเดือนธันวาคม 2026",
-   "period": "1–26 ธ.ค. 2026",
-   "img": "promo/00-apple-promo-summary-dec-2026.jpg"
-  },
-  {
-   "tag": "iPad",
-   "title": "iPad Air 11\" M4 · 24,300.- (ปกติ 27,900.-) · เครื่องเปล่าลดเพิ่ม 500.-",
-   "period": "วันนี้ – 26 ธ.ค. 2026",
-   "img": "promo/01-ipad-air-11-m4.jpg"
-  },
-  {
-   "tag": "iPad",
-   "title": "iPad Air 13\" M4 · 31,300.- (ปกติ 34,900.-) · เครื่องเปล่าลดเพิ่ม 500.-",
-   "period": "วันนี้ – 26 ธ.ค. 2026",
-   "img": "promo/02-ipad-air-13-m4.jpg"
-  },
-  {
-   "tag": "Apple Pencil",
-   "title": "Apple Pencil (USB-C) · 2,540.- (ปกติ 2,990.-)",
-   "period": "วันนี้ – 26 ธ.ค. 2026",
-   "img": "promo/03-apple-pencil-usb-c.jpg"
-  },
-  {
-   "tag": "Apple Pencil",
-   "title": "Apple Pencil Pro · 3,880.- (ปกติ 4,490.-)",
-   "period": "วันนี้ – 26 ธ.ค. 2026",
-   "img": "promo/04-apple-pencil-pro.jpg"
-  },
-  {
    "tag": "Apple Watch",
    "title": "Apple Watch Series 12 · เครื่องพร้อมแพ็กเริ่ม 10,450.- · เครื่องเปล่าเริ่ม 12,650.- · ยิ่งอยู่นานลดเพิ่มสูงสุด 1,000.-",
    "period": "6 – 26 ธ.ค. 2026",
    "img": "promo/05-apple-watch-series-12.jpg"
   },
   {
-   "tag": "Apple Watch",
-   "title": "Apple Watch SE3 · 7,590.- (ปกติ 8,500.-)",
-   "period": "6 – 26 ธ.ค. 2026",
-   "img": "promo/06-apple-watch-se3.jpg"
-  },
-  {
    "tag": "AirPods",
    "title": "AirPods Pro 3 · 7,200.- (ปกติ 8,490.-) · ยิ่งอยู่นานลดเพิ่มสูงสุด 1,000.- · ผ่อน 0% 10 เดือน",
    "period": "6 – 26 ธ.ค. 2026",
    "img": "promo/07-airpods-pro-3.jpg"
-  },
-  {
-   "tag": "AirPods",
-   "title": "AirPods 5 (WC) · 4,990.- (ปกติ 5,490.-)",
-   "period": "1 – 7 ธ.ค. 2026",
-   "img": "promo/13-airpods-5.jpg"
   },
   {
    "tag": "AirPods",
@@ -85,24 +43,6 @@
    "title": "Apple 40W Adapter · 1,350.- (ปกติ 1,490.-)",
    "period": "6 – 26 ธ.ค. 2026",
    "img": "promo/09-adapter-40w.jpg"
-  },
-  {
-   "tag": "Case MagSafe",
-   "title": "Tech Woven Case with MagSafe · 1,790.- (ปกติ 2,290.-)",
-   "period": "วันนี้ – จนกว่าจะเปลี่ยนแปลง",
-   "img": "promo/10-tech-woven-case-magsafe.jpg"
-  },
-  {
-   "tag": "Case MagSafe",
-   "title": "Silicone Case with MagSafe · 1,590.- (ปกติ 1,990.-)",
-   "period": "วันนี้ – จนกว่าจะเปลี่ยนแปลง",
-   "img": "promo/11-silicone-case-magsafe.jpg"
-  },
-  {
-   "tag": "Case MagSafe",
-   "title": "Clear Case with MagSafe · 1,590.- (ปกติ 1,990.-)",
-   "period": "วันนี้ – จนกว่าจะเปลี่ยนแปลง",
-   "img": "promo/12-clear-case-magsafe.jpg"
   },
   {
    "tag": "รวมโปร Apple",
