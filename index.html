@@ -1332,7 +1332,18 @@ async function shot(el){if(!(el instanceof Element))el=$('#cap');
   toast('กำลังสร้างภาพ…');
   const name=`GIA_${S.tab}_${D.asof}_${String(D.lastbill||'').replace(':','')}.png`;
   const mk=(async()=>{await loadLib('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js');
-    const c=await html2canvas(el,{backgroundColor:getComputedStyle(document.body).backgroundColor,scale:2,ignoreElements:n=>n.hasAttribute&&n.hasAttribute('data-html2canvas-ignore')});
+    // render at desktop width and unroll every scroll box so the picture shows the whole section, also from a phone
+    const VW=Math.max(1280,innerWidth);
+    const c=await html2canvas(el,{backgroundColor:getComputedStyle(document.body).backgroundColor,scale:innerWidth<800?1.5:2,windowWidth:VW,scrollX:0,scrollY:0,
+      ignoreElements:n=>n.hasAttribute&&n.hasAttribute('data-html2canvas-ignore'),
+      onclone:(doc,ce)=>{const w=doc.defaultView;doc.body.style.overflow='visible';
+        const unroll=()=>{let n=0;for(const x of ce.querySelectorAll('*')){const cs=w.getComputedStyle(x);
+          if(cs.position==='sticky')x.style.setProperty('position','static','important');
+          if(/auto|scroll/.test(cs.overflowX+' '+cs.overflowY)&&(x.scrollHeight>x.clientHeight+1||x.scrollWidth>x.clientWidth+1)){
+            x.style.setProperty('overflow','visible','important');x.style.setProperty('max-height','none','important');x.style.setProperty('height','auto','important');n++}}return n};
+        unroll();
+        let need=ce.scrollWidth;for(const t of ce.querySelectorAll('table'))need=Math.max(need,t.getBoundingClientRect().right-ce.getBoundingClientRect().left+24);
+        if(need>ce.clientWidth+2){ce.style.setProperty('width',Math.ceil(need)+'px','important');ce.style.setProperty('max-width','none','important');unroll()}}});
     return await new Promise(r=>c.toBlob(r,'image/png'))})();
   // copy straight to clipboard while the click still counts as a user gesture
   let copied=false;
