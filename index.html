@@ -322,7 +322,20 @@ const st=rr=>rr>=1?'g':rr>=.8?'y':'r';
 const stc=rr=>rr>=1?'var(--g)':rr>=.8?'var(--y)':'var(--r2)';
 
 /* ---------- data load ---------- */
-fetch('data.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(init).catch(e=>{$('#view-out').innerHTML='<div class="empty">โหลดข้อมูลไม่สำเร็จ</div>'});
+/* MONTH menu: months.json lists data files per month (current month = data.json, closed months = data_YYYY-MM.json) */
+let MONTHS=[],MSEL=null,DFILE='data.json',SKFILE='skushop.json';
+const MSH=(ds,th)=>new Date((ds.length===7?ds+'-01':ds)+'T00:00:00').toLocaleDateString(th?'th-TH-u-ca-gregory':'en-GB',{month:'short'});
+const PREVM=ds=>{const x=new Date((ds.length===7?ds+'-01':ds)+'T00:00:00');x.setDate(1);x.setMonth(x.getMonth()-1);return x.toLocaleDateString('en-GB',{month:'short'})};
+(async()=>{
+  try{MONTHS=await fetch('months.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.ok?r.json():[])}catch(e){MONTHS=[]}
+  const q=new URLSearchParams(location.search).get('m');
+  MSEL=(MONTHS.find(x=>x.m===q)||MONTHS[0]||null);
+  if(MSEL){DFILE=MSEL.data;SKFILE=MSEL.sku||'skushop.json'}
+  const sel=$('#month');
+  if(sel&&MONTHS.length){sel.innerHTML=MONTHS.map(x=>`<option value="${x.m}"${MSEL&&x.m===MSEL.m?' selected':''}>${x.label}</option>`).join('');
+    sel.onchange=()=>{const u=new URL(location.href);if(sel.value===MONTHS[0].m)u.searchParams.delete('m');else u.searchParams.set('m',sel.value);location.href=u.toString()}}
+  fetch(DFILE+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(d=>{if(sel&&!MONTHS.length)sel.innerHTML=`<option>${new Date(d.asof+'T00:00:00').toLocaleDateString('en-GB',{month:'short',year:'numeric'})}</option>`;init(d)}).catch(e=>{$('#view-out').innerHTML='<div class="empty">โหลดข้อมูลไม่สำเร็จ</div>'});
+})();
 function init(d){
   D=d;
   for(const s of d.shops)SH[s[0]]={code:s[0],name:s[1],zone:s[2],area:s[3],type:s[4],tier:s[5]};
@@ -691,7 +704,7 @@ function tvaSpark(arr,pd,tgt,name){
   const ref=tgt>0?tgt/31:0,mx=Math.max(...v,ref*1.15,1),W=140,H=34,bw=W/N;
   const y=x=>H-2-Math.max(0,x)/mx*(H-4);
   const bars=v.map((x,j)=>{const i=st+j,dec=i>=pd,td=i===end,d=dec?i-pd+1:i+1,h=Math.max(x>0?2:0,(H-2)-y(x));
-    return `<rect x="${(j*bw+1).toFixed(1)}" y="${(H-2-h).toFixed(1)}" width="${(bw-2).toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="${dec?(td?'#93C5FD':'#2563EB'):'#CBD5E1'}"><title>${d} ${dec?'Dec':'Nov'}${td?' (วันนี้ ยังไม่ครบวัน)':''}: ${fmt(x)}</title></rect>`}).join('');
+    return `<rect x="${(j*bw+1).toFixed(1)}" y="${(H-2-h).toFixed(1)}" width="${(bw-2).toFixed(1)}" height="${h.toFixed(1)}" rx="1.5" fill="${dec?(td?'#93C5FD':'#2563EB'):'#CBD5E1'}"><title>${d} ${dec?MSH(D.asof):PREVM(D.asof)}${td?' (วันนี้ ยังไม่ครบวัน)':''}: ${fmt(x)}</title></rect>`}).join('');
   const sep=v.findIndex((_,j)=>st+j===pd);
   const sepL=sep>0?`<line x1="${(sep*bw).toFixed(1)}" x2="${(sep*bw).toFixed(1)}" y1="1" y2="${H}" stroke="#94A3B8" stroke-width="1" stroke-dasharray="2 2"/>`:'';
   const refL=ref?`<line x1="0" x2="${W}" y1="${y(ref).toFixed(1)}" y2="${y(ref).toFixed(1)}" stroke="#EF4444" stroke-width="1.2" stroke-dasharray="3 2"><title>เป้าเฉลี่ย/วัน ${fmt(Math.round(ref))}</title></line>`:'';
@@ -710,11 +723,11 @@ function tvaBig(k,rng){
   let g='';for(let t=0;t<=4;t++){const val=mx*t/4,yy=y(val);g+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="#E2E8F0"/><text x="${L-8}" y="${yy+4}" text-anchor="end" font-size="11" fill="#64748B">${km(val)}</text>`}
   const step=N>35?3:N>20?2:1;
   v.forEach((x,j)=>{const i=st+j,dec=i>=pd,td=i===end,d=dec?i-pd+1:i+1,cx=L+cw*j+cw/2,yy=y(x),h=H-B-yy;
-    g+=`<rect x="${cx-bw/2}" y="${yy}" width="${bw}" height="${Math.max(h,x>0?2:0)}" rx="3" fill="${dec?(td?'#93C5FD':'#2563EB'):'#CBD5E1'}"><title>${d} ${dec?'Dec':'Nov'}${td?' (วันนี้ ยังไม่ครบวัน)':''}: ${fmt(x)}</title></rect>`;
+    g+=`<rect x="${cx-bw/2}" y="${yy}" width="${bw}" height="${Math.max(h,x>0?2:0)}" rx="3" fill="${dec?(td?'#93C5FD':'#2563EB'):'#CBD5E1'}"><title>${d} ${dec?MSH(D.asof):PREVM(D.asof)}${td?' (วันนี้ ยังไม่ครบวัน)':''}: ${fmt(x)}</title></rect>`;
     if(N<=31&&x)g+=`<text x="${cx}" y="${yy-5}" text-anchor="middle" font-size="${N>20?9.5:11}" font-weight="600" fill="${dec?'#1E3A8A':'#64748B'}">${km(x)}</text>`;
     if(j%step===0||td)g+=`<text x="${cx}" y="${H-B+16}" text-anchor="middle" font-size="11" fill="${dec?'#1D4ED8':'#64748B'}" font-weight="${td?700:400}">${d}</text>`;
     if(i===pd&&j>0)g+=`<line x1="${L+cw*j}" x2="${L+cw*j}" y1="${Tp-6}" y2="${H-B}" stroke="#94A3B8" stroke-dasharray="4 3"/><text x="${L+cw*j+4}" y="${Tp}" font-size="11" fill="#475569" font-weight="700">Dec</text>`;});
-  g+=`<text x="${L+4}" y="${Tp}" font-size="11" fill="#475569" font-weight="700">${st<pd?'Nov':'Dec'}</text>`;
+  g+=`<text x="${L+4}" y="${Tp}" font-size="11" fill="#475569" font-weight="700">${st<pd?PREVM(D.asof):MSH(D.asof)}</text>`;
   if(ref)g+=`<line x1="${L}" x2="${W-R}" y1="${y(ref)}" y2="${y(ref)}" stroke="#EF4444" stroke-width="1.6" stroke-dasharray="6 4"/><text x="${W-R}" y="${y(ref)-6}" text-anchor="end" font-size="11.5" font-weight="700" fill="#DC2626">เป้า/วัน ${km(ref)}</text>`;
   const c7=tva7(arr,pd);let mtd=0,pm=0;for(let d=1;d<=D.day;d++){mtd+=arr[pd+d-1]||0;pm+=arr[d-1]||0}
   const chip=(lab,c)=>`<div class="tvb-k"><span>${lab}</span><b>${c}</b></div>`;
@@ -864,7 +877,7 @@ function apGrid(L,lv){
   <tr><th class="gS">Shops</th><th class="gS">No Sale<br>${new Date(D.asof+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'})}</th><th class="gT">Target<br>เดือน</th><th class="gT">Actual<br>เดือน</th><th class="gT">%ACH<br>เดือน${lv!=='zone'&&!MD?' ▼':''}</th><th class="gT">Target<br>W${WI+1}</th><th class="gT">Target<br>Day</th><th class="gT">Actual<br>วันนี้</th><th class="gT">%ACH<br>Day${lv!=='zone'&&MD?' ▼':''}</th><th class="gT">GAP</th>${MI.map((i,j)=>`<th class="${j%2?'gM0':'gM1'}">${(mn[i]==='Other AirPods'?'อื่นๆ':esc(mn[i].replace('AirPods ','')))}</th>`).join('')}<th class="gK">${MI.length?'รวม':esc(A.stk)}</th>${MI.map(i=>`<th class="gK">${(mn[i]==='Other AirPods'?'อื่นๆ':esc(mn[i].replace('AirPods ','')))}</th>`).join('')}</tr></thead>
   <tbody>${body}</tbody><tfoot><tr><td class="stk" colspan="${nFirst}">TOTAL${lv==='zone'?'':` (${rows.length} ${lvN})`}</td><td class="num">${T.n}</td><td class="num"><span class="ns">${T.ns}</span> <small>(${pct(T.ns/T.n,0)})</small></td><td class="num">${fmt(T.t)}</td><td class="num">${fmt(T.mq)}</td><td class="num">${T.t?pct(T.mq/T.t):'–'}</td><td class="num">${(T.t*PW).toFixed(1)}</td><td class="num">${T.td.toFixed(1)}</td><td class="num">${fmt(T.q)}</td><td class="num">${chip(T.achD)}</td><td class="num">${(T.gap>=0?'+':'')+T.gap.toFixed(1)}</td>${MI.map(i=>`<td class="num">${T.m[i]}</td>`).join('')}<td class="num">${fmt(T.st)}</td>${MI.map(i=>`<td class="num">${fmt(T.stk[i])}</td>`).join('')}</tr>
   ${lv==='zone'?'':cmp(`vs Yesterday <small class="note">(${new Date(new Date(D.asof+'T00:00:00')-864e5).toLocaleDateString('en-GB',{weekday:'short',day:'numeric'})} · same time)${realY?'':' จำลอง'}</small>`,T.y,T.yt)+cmp('vs Last Week <small class="note">(Tue 24 · same time) จำลอง</small>',T.w,T.wt)}</tfoot></table></div>
-  ${lv==='zone'?'':`<p class="note">Target เดือน = ${A.allModels?(AK()==='aw'?'Target Top Down GIA WEARABLE กลุ่ม APPLE ราย Shop':'Target Top Down GIA หมวด AIRPODS ราย Shop'):'600 Unit กระจายราย Shop'} · Target W${WI+1} = Target เดือน × ${pct(PW,0)} · Actual เดือน = ยอดขายสะสม 1–${D.day} · %ACH เดือน = Actual เดือน ÷ Target เดือน (สีตาม %Runrate) · Actual วันนี้ = ยอดของ ${new Date(D.asof+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'})} ถึงบิลล่าสุด · Target/Day = Target เดือน × W${WI+1} Gadget ${pct(PW,0)} ÷ ${WK[1]-WK[0]+1} วัน (${WK[0]}–${WK[1]} ธ.ค.) · สี %ACH: เขียว ≥100% · เหลือง 80–99% · แดง &lt;80% · No Sale = สาขาที่มีเป้าแต่ยังไม่มียอด · แถว vs Yesterday / vs Last Week = ยอดวันนั้นถึงเวลาเดียวกัน ▲▼ = วันนี้เทียบวันนั้น · ค่าที่ติดป้าย "จำลอง" รอไฟล์ Daily Sale ย้อนหลัง</p>`}</section>`;
+  ${lv==='zone'?'':`<p class="note">Target เดือน = ${A.allModels?(AK()==='aw'?'Target Top Down GIA WEARABLE กลุ่ม APPLE ราย Shop':'Target Top Down GIA หมวด AIRPODS ราย Shop'):`${D.ap.target||600} Unit กระจายราย Shop`} · Target W${WI+1} = Target เดือน × ${pct(PW,0)} · Actual เดือน = ยอดขายสะสม 1–${D.day} · %ACH เดือน = Actual เดือน ÷ Target เดือน (สีตาม %Runrate) · Actual วันนี้ = ยอดของ ${new Date(D.asof+'T00:00:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'})} ถึงบิลล่าสุด · Target/Day = Target เดือน × W${WI+1} Gadget ${pct(PW,0)} ÷ ${WK[1]-WK[0]+1} วัน (${WK[0]}–${WK[1]} ${MSH(D.asof,1)}) · สี %ACH: เขียว ≥100% · เหลือง 80–99% · แดง &lt;80% · No Sale = สาขาที่มีเป้าแต่ยังไม่มียอด · แถว vs Yesterday / vs Last Week = ยอดวันนั้นถึงเวลาเดียวกัน ▲▼ = วันนี้เทียบวันนั้น · ค่าที่ติดป้าย "จำลอง" รอไฟล์ Daily Sale ย้อนหลัง</p>`}</section>`;
 }
 function famInsights(L,A){
   const sum=f=>L.reduce((t,x)=>t+x[f],0);const tt=sum('t'),M=sum('m'),q=sum('q'),sq=sum('sq');if(!tt)return '';
@@ -981,7 +994,7 @@ function vAp5(){
   <h2>Gadget Apple : <b>AirPods 5 (WC)</b></h2>
   <div class="hm">MAT ${A.mat} · ${esc(A.desc)} · First lot ${A.firstlot} · Rank ${A.rank}</div>
   <div class="hp"><div class="hp1"><small>โปรโมชันพิเศษ · สุขสันต์วันพ่อ</small><div><b class="num">฿4,990</b><s class="num">฿5,490</s><em>ลด ฿500</em></div></div><div class="hp2"><small>ระยะเวลาโปร</small><b>1–7 ธ.ค. 2026</b><span>${pd<=7?`เหลืออีก ${pl} วัน`:'จบโปรแล้ว'}</span></div></div>
-  <div class="hm" style="margin-top:10px">Target 600 Unit กระจายตาม Portion% ของ Target Bottom Up · ตัวกรอง Zone / AREA / Type Shop / Shop / Tier ใช้กับหน้านี้</div>
+  <div class="hm" style="margin-top:10px">Target ${D.ap.target||600} Unit กระจายตาม Portion% ของ Target Bottom Up · ตัวกรอง Zone / AREA / Type Shop / Shop / Tier ใช้กับหน้านี้</div>
   </div><div class="hr"><div class="glow"></div><img src="airpods5.png" alt="AirPods 5 พร้อมเคสชาร์จไร้สาย" width="360" height="346"><div class="tag"><small>ราคาพิเศษ</small>4,990.-</div></div></section>`;
   return (A.allModels?heroA:heroB)+`
   <section class="kpis k5">
@@ -1057,10 +1070,10 @@ function vStock(rs){
   const cats=new Set(rs.map(r=>r.ci)),brs=new Set(rs.map(r=>r.bi));const q=S.skQ.trim().toLowerCase();
   let K=(D.sku||[]).filter(r=>cats.has(r[2])&&(r[3]<0||brs.has(r[3]))).filter(r=>!D.mdls||((!S.f.mdl||D.mdls[r[9]]===S.f.mdl)&&(!S.f.smdl||D.mdls[r[10]]===S.f.smdl))).map(r=>{const avg=r[6]/D.day;return{mat:r[0],d:r[1],k:D.cats[r[2]],b:D.brands[r[3]]||'',md:D.mdls?D.mdls[r[9]]:'',smd:D.mdls?D.mdls[r[10]]:'',l4q:r[11]||0,l4a:r[12]||0,sq:r[4],sv:r[5],q:r[6],a:r[7],sh:r[8],cov:avg>0?r[4]/avg:Infinity,st:r[6]+r[4]>0?r[6]/(r[6]+r[4]):NaN}});
   const F_=S.f,shopF=!!(F_.zone||F_.area||F_.type||F_.tier||F_.shop);let skLoading=false;
-  if(shopF){if(!SKUSHOP){skLoading=true;fetch('skushop.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{SKUSHOP=j;if(S.tab==='stock')render()}).catch(()=>{})}
+  if(shopF){if(!SKUSHOP){skLoading=true;fetch(SKFILE+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{SKUSHOP=j;if(S.tab==='stock')render()}).catch(()=>{})}
     else{const okS=c=>{const s=SH[c];return s&&(!F_.zone||s.zone===F_.zone)&&(!F_.area||s.area===F_.area)&&(!F_.type||s.type===F_.type)&&(!F_.tier||s.tier===F_.tier)&&(!F_.shop||String(s.code)===F_.shop)};
       K=K.map(x=>{const up=x.sq?x.sv/x.sq:0;let sq=0,q=0,a=0,sh=0,l4q=0,l4a=0;for(const[c,s1,q1,a1,l1,la1]of(SKUSHOP[x.mat]||[])){if(!okS(c))continue;sq+=s1;q+=q1;a+=a1;l4q+=l1||0;l4a+=la1||0;if(s1>0)sh++}const avg=q/D.day;return{...x,sq,sv:Math.round(sq*up),q,a,sh,l4q,l4a,cov:avg>0?sq/avg:Infinity,st:q+sq>0?q/(q+sq):NaN}}).filter(x=>x.sq||x.q||x.l4q)}}
-  const mF=!!(S.f.mdl||S.f.smdl);const K0=K;if(mF&&!SKUSHOP&&!shopF){skLoading=true;fetch('skushop.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{SKUSHOP=j;if(S.tab==='stock')render()}).catch(()=>{})}const TK=mF?K.reduce((t,x)=>(t.sq+=x.sq,t.sa+=x.sv,t.aq+=x.q,t.aa+=x.a,t.l4q+=x.l4q,t.l4a+=x.l4a,t),{sq:0,sa:0,aq:0,aa:0,l4q:0,l4a:0}):T;const kSt=TK.aq+TK.sq?TK.aq/(TK.aq+TK.sq):NaN;
+  const mF=!!(S.f.mdl||S.f.smdl);const K0=K;if(mF&&!SKUSHOP&&!shopF){skLoading=true;fetch(SKFILE+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(j=>{SKUSHOP=j;if(S.tab==='stock')render()}).catch(()=>{})}const TK=mF?K.reduce((t,x)=>(t.sq+=x.sq,t.sa+=x.sv,t.aq+=x.q,t.aa+=x.a,t.l4q+=x.l4q,t.l4a+=x.l4a,t),{sq:0,sa:0,aq:0,aa:0,l4q:0,l4a:0}):T;const kSt=TK.aq+TK.sq?TK.aq/(TK.aq+TK.sq):NaN;
   const kDead=K.filter(x=>x.q<=0&&x.sq>0),kDeadV=kDead.reduce((t,x)=>t+x.sv,0);
   if(q)K=K.filter(x=>(x.mat+' '+x.d+' '+x.b+' '+x.md+' '+x.smd+' '+cname(x.k)).toLowerCase().includes(q));
   if(S.skDeadOnly)K=K.filter(x=>x.q<=0&&x.sq>0);
@@ -1109,7 +1122,7 @@ let SKUSHOP=null;
 async function skuDrill(mat){
   const x=(STK.K||[]).find(r=>String(r.mat)===String(mat))||{};
   $('#mbox').innerHTML='<div class="empty">กำลังโหลดข้อมูลรายสาขา…</div>';$('#modal').classList.add('on');
-  try{if(!SKUSHOP)SKUSHOP=await fetch('skushop.json?t='+Date.now(),{cache:'no-store'}).then(r=>r.json())}catch(e){$('#mbox').innerHTML='<div class="empty">โหลดข้อมูลรายสาขาไม่สำเร็จ</div><p style="text-align:center"><button class="btn" data-close>ปิด</button></p>';return}
+  try{if(!SKUSHOP)SKUSHOP=await fetch(SKFILE+'?t='+Date.now(),{cache:'no-store'}).then(r=>r.json())}catch(e){$('#mbox').innerHTML='<div class="empty">โหลดข้อมูลรายสาขาไม่สำเร็จ</div><p style="text-align:center"><button class="btn" data-close>ปิด</button></p>';return}
   const F=S.f,ok=s=>s&&(!F.zone||s.zone===F.zone)&&(!F.area||s.area===F.area)&&(!F.type||s.type===F.type)&&(!F.tier||s.tier===F.tier)&&(!F.shop||String(s.code)===F.shop);
   const nat=(SKUSHOP[mat]||[]).map(([c,sq,q,a])=>({s:SH[c],sq,q,a})).filter(r=>r.s);const all=skuDrill.nat?nat:nat.filter(r=>ok(r.s));const natSq=nat.reduce((t,r)=>t+Math.max(0,r.sq),0),natN=nat.filter(r=>r.sq>0).length;
   const mode=skuDrill.mode||'all';
@@ -1480,7 +1493,7 @@ function ap5LineM(){
   const line=g=>`${ic(g.rr)} ${g.k}: ${fmt(g.m)} / ${fmt(g.t)} = ${pct(g.a)} · RR ${pct(g.rr,0)}`;
   const rk=g=>`${g.rk}. ${g.k} ${fmt(g.m)}/${fmt(g.t)} = ${pct(g.a)} (RR ${pct(g.rr,0)})`;
   return `${A.emoji||'🎧'} ${A.label} — สรุปทั้งเดือน ${mon}
-ยอดสะสม 1–${D.day} ธ.ค. · Data as of ${dt} ${A.lastbill}${scope?`\nขอบเขต: ${scope}`:''}
+ยอดสะสม 1–${D.day} ${MSH(D.asof,1)} · Data as of ${dt} ${A.lastbill}${scope?`\nขอบเขต: ${scope}`:''}
 
 🎯 Target เดือน ${fmt(T.t)} ชิ้น
 ✅ Actual เดือน ${fmt(T.m)} ชิ้น = %ACH ${pct(T.a)}
