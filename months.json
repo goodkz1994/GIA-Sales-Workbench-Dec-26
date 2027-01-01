@@ -1,3 +1,14 @@
 [
- {"m": "2026-12", "label": "Dec 2026", "data": "data.json", "sku": "skushop.json"}
+ {
+  "m": "2027-01",
+  "label": "Jan 2027",
+  "data": "data.json",
+  "sku": "skushop.json"
+ },
+ {
+  "m": "2026-12",
+  "label": "Dec 2026",
+  "data": "data_2026-12.json",
+  "sku": "skushop_2026-12.json"
+ }
 ]
